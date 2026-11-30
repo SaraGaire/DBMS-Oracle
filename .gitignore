@@ -234,3 +234,6 @@ __marimo__/
 .DS_Store
 # Personal VS Code settings
 .vscode/
+
+# Oracle load logs: long SQL*Plus echo output, rebuilt by make oracle-load
+results/oracle/*.log

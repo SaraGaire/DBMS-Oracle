@@ -1,0 +1,85 @@
+# Part 1: the environment. One command starts every database the project uses:
+#
+#   make up        (or: docker compose up -d --wait)
+#
+# Service           Port   What it is for
+# oracle            1521   Oracle Database Free 23ai: runs the ORIGINAL code in corpus/oracle/
+# mariadb           3307   MariaDB 11.8 (pinned target), stock settings: the test server
+# mariadb-13        3308   MariaDB 13.0 (latest), stock settings: version watch
+# mariadb-configured 3309  MariaDB 11.8 with config/mariadb-oracle.cnf: how a real deployment runs
+#
+# The two test servers keep MariaDB's default settings on purpose. The test tools
+# switch the Oracle-like settings on per connection, and the "naive" runs need the
+# defaults untouched to show what goes wrong without them.
+#
+# Passwords below are for a local test setup only.
+
+name: dbms-oracle
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.3-slim
+    container_name: lms-oracle
+    environment:
+      ORACLE_PASSWORD: oracle          # SYS and SYSTEM
+      APP_USER: lms                    # schema for the LMS corpus, in database FREEPDB1
+      APP_USER_PASSWORD: lms
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata          # keeps the loaded schemas between restarts
+      - ./corpus/oracle:/corpus:ro               # original Oracle code, read only
+      - ./tools/oracle:/tools:ro                 # load and check scripts
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  mariadb:
+    image: mariadb:11.8
+    container_name: lms-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: lms
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mariadb-13:
+    image: mariadb:13.0
+    container_name: lms-mariadb-13
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: lms
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mariadb-configured:
+    image: mariadb:11.8
+    container_name: lms-mariadb-configured
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: lms
+    ports:
+      - "3309:3306"
+    volumes:
+      - ./config/mariadb-oracle.cnf:/etc/mysql/conf.d/mariadb-oracle.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  oracle-data:

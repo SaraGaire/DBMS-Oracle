@@ -1,0 +1,83 @@
+
+SCHEMA_NAME
+------------
+HR
+
+Objects
+
+OBJECT_TYPE	     OBJECT_NAME		    STATUS
+-------------------- ------------------------------ --------
+INDEX		     COUNTRY_C_ID_PK		    VALID
+INDEX		     DEPT_ID_PK 		    VALID
+INDEX		     DEPT_LOCATION_IX		    VALID
+INDEX		     EMP_DEPARTMENT_IX		    VALID
+INDEX		     EMP_EMAIL_UK		    VALID
+INDEX		     EMP_EMP_ID_PK		    VALID
+INDEX		     EMP_JOB_IX 		    VALID
+INDEX		     EMP_MANAGER_IX		    VALID
+INDEX		     EMP_NAME_IX		    VALID
+INDEX		     JHIST_DEPARTMENT_IX	    VALID
+INDEX		     JHIST_EMPLOYEE_IX		    VALID
+INDEX		     JHIST_EMP_ID_ST_DATE_PK	    VALID
+INDEX		     JHIST_JOB_IX		    VALID
+INDEX		     JOB_ID_PK			    VALID
+INDEX		     LOC_CITY_IX		    VALID
+INDEX		     LOC_COUNTRY_IX		    VALID
+INDEX		     LOC_ID_PK			    VALID
+INDEX		     LOC_STATE_PROVINCE_IX	    VALID
+INDEX		     REG_ID_PK			    VALID
+PROCEDURE	     ADD_JOB_HISTORY		    VALID
+PROCEDURE	     SECURE_DML 		    VALID
+SEQUENCE	     DEPARTMENTS_SEQ		    VALID
+SEQUENCE	     EMPLOYEES_SEQ		    VALID
+SEQUENCE	     LOCATIONS_SEQ		    VALID
+TABLE		     COUNTRIES			    VALID
+TABLE		     DEPARTMENTS		    VALID
+TABLE		     EMPLOYEES			    VALID
+TABLE		     JOBS			    VALID
+TABLE		     JOB_HISTORY		    VALID
+TABLE		     LOCATIONS			    VALID
+TABLE		     REGIONS			    VALID
+TRIGGER 	     SECURE_EMPLOYEES		    VALID
+TRIGGER 	     UPDATE_JOB_HISTORY 	    VALID
+VIEW		     EMP_DETAILS_VIEW		    VALID
+
+Objects by type
+
+OBJECT_TYPE		  TOTAL
+-------------------- ----------
+INDEX			     19
+PROCEDURE		      2
+SEQUENCE		      3
+TABLE			      7
+TRIGGER 		      2
+VIEW			      1
+
+Constraints by type (P primary key, R foreign key, U unique, C check or not null)
+
+CONSTRAINT_TYPE      TOTAL
+--------------- ----------
+C			15
+O			 1
+P			 7
+R			10
+U			 1
+
+Disabled triggers
+
+TRIGGER_NAME		       STATUS
+------------------------------ --------
+SECURE_EMPLOYEES	       DISABLED
+
+Compile errors (there should be none)
+
+Rows per table
+COUNTRIES	      25
+DEPARTMENTS	      27
+EMPLOYEES	      107
+JOBS		      19
+JOB_HISTORY	      10
+LOCATIONS	      23
+REGIONS 	      5
+
+Result: 0 invalid objects, 0 compile errors
