@@ -1,4 +1,4 @@
-diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstall.sql corpus/oracle/hr/hr_code.sql corpus/mariadb/hr/hr_code.sql
+diff -ru -x .gitkeep -x README.md -x README.txt corpus/oracle/hr/hr_code.sql corpus/mariadb/hr/hr_code.sql
 --- corpus/oracle/hr/hr_code.sql
 +++ corpus/mariadb/hr/hr_code.sql
 @@ -52,6 +52,10 @@
@@ -60,7 +60,7 @@ diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstal
  REM **************************************************************************
  REM procedure to add a row to the JOB_HISTORY table and row trigger 
 Only in corpus/mariadb/hr: hr_compat.sql
-diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstall.sql corpus/oracle/hr/hr_create.sql corpus/mariadb/hr/hr_create.sql
+diff -ru -x .gitkeep -x README.md -x README.txt corpus/oracle/hr/hr_create.sql corpus/mariadb/hr/hr_create.sql
 --- corpus/oracle/hr/hr_create.sql
 +++ corpus/mariadb/hr/hr_create.sql
 @@ -46,6 +46,9 @@
@@ -546,7 +546,208 @@ diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstal
 -COMMENT ON COLUMN employees.department_id
 -  IS 'Department id where employee works; foreign key to department_id 
 -column of the departments table';
-diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstall.sql corpus/oracle/hr/hr_populate.sql corpus/mariadb/hr/hr_populate.sql
+diff -ru -x .gitkeep -x README.md -x README.txt corpus/oracle/hr/hr_install.sql corpus/mariadb/hr/hr_install.sql
+--- corpus/oracle/hr/hr_install.sql
++++ corpus/mariadb/hr/hr_install.sql
+@@ -61,6 +61,9 @@
+ rem
+ rem --------------------------------------------------------------------------
+ 
++-- MariaDB 11.8 port (sql_mode=ORACLE): every change is marked '-- MIGRATION:'.
++-- Run as root (make install-hr). See docs/COMPATIBILITY_MATRIX.md (HR section).
++
+ SET ECHO OFF
+ SET VERIFY OFF
+ SET HEADING OFF
+@@ -86,165 +89,32 @@
+ 
+ SPOOL hr_install.log
+ 
+-rem =======================================================
+-rem Accept and verify schema password
+-rem =======================================================
+ 
+-ACCEPT pass PROMPT 'Enter a password for the user HR: ' HIDE
++-- MIGRATION: the three prompts (ACCEPT pass, tbs, overwrite_schema) are removed. The mariadb
++--   client has no ACCEPT or '&' substitution variables. The password is a fixed local test
++--   password, MariaDB has no tablespaces, and "overwrite" keeps its default answer YES
++--   (DROP ... IF EXISTS below).
++-- MIGRATION: an Oracle user is also its schema. In MariaDB the schema is a database, so the
++--   HR user becomes a database 'hr' plus a user 'hr' granted on it.
+ 
+-BEGIN
+-   IF '&pass' IS NULL THEN
+-      RAISE_APPLICATION_ERROR(-20999, 'Error: the HR password is mandatory! Please specify a password!');
+-   END IF;
+-END;
+-/
++DROP DATABASE IF EXISTS hr;
++DROP USER IF EXISTS hr;
+ 
+-rem =======================================================
+-rem Accept and verify tablespace name
+-rem =======================================================
++-- MIGRATION: utf8mb4_nopad_bin compares text like VARCHAR2 (binary, no blank padding).
++CREATE DATABASE hr COLLATE utf8mb4_nopad_bin;
+ 
+-COLUMN property_value NEW_VALUE var_default_tablespace NOPRINT
+-SELECT property_value FROM database_properties WHERE property_name = 'DEFAULT_PERMANENT_TABLESPACE';
++CREATE USER hr IDENTIFIED BY 'hr';
+ 
+-ACCEPT tbs PROMPT 'Enter a tablespace for HR [&var_default_tablespace]: ' DEFAULT '&var_default_tablespace'
++-- MIGRATION: the 9 Oracle system privileges -> ALL on the hr database. That covers tables,
++--   views, sequences, procedures and triggers. Synonyms, materialized views and object types
++--   do not exist in MariaDB, and HR does not use them.
++GRANT ALL PRIVILEGES ON hr.* TO hr;
+ 
+-DECLARE
+-   v_tbs_exists   NUMBER := 0;
+-BEGIN
+-   SELECT COUNT(1) INTO v_tbs_exists
+-     FROM DBA_TABLESPACES
+-       WHERE TABLESPACE_NAME = UPPER('&tbs');
+-   IF v_tbs_exists = 0 THEN
+-      RAISE_APPLICATION_ERROR(-20998, 'Error: the tablespace ''' || UPPER('&tbs') || ''' does not exist!');
+-   END IF;
+-END;
+-/
++-- MIGRATION: ALTER SESSION SET CURRENT_SCHEMA=HR -> connect to the database 'hr'.
++--   NLS_LANGUAGE/NLS_TERRITORY -> lc_time_names, set at the top of hr_populate.sql (probe D5).
+ 
+-rem =======================================================
+-rem cleanup old HR schema, if found and requested
+-rem =======================================================
+-
+-ACCEPT overwrite_schema PROMPT 'Do you want to overwrite the schema, if it already exists? [YES|no]: ' DEFAULT 'YES'
+-
+-SET SERVEROUTPUT ON;
+-DECLARE
+-   v_user_exists   all_users.username%TYPE;
+-BEGIN
+-   SELECT MAX(username) INTO v_user_exists
+-      FROM all_users WHERE username = 'HR';
+-   -- Schema already exists
+-   IF v_user_exists IS NOT NULL THEN
+-      -- Overwrite schema if the user chose to do so
+-      IF UPPER('&overwrite_schema') = 'YES' THEN
+-         EXECUTE IMMEDIATE 'DROP USER HR CASCADE';
+-         DBMS_OUTPUT.PUT_LINE('Old HR schema has been dropped.');
+-      -- or raise error if the user doesn't want to overwrite it
+-      ELSE
+-         RAISE_APPLICATION_ERROR(-20997, 'Abort: the schema already exists and the user chose not to overwrite it.');
+-      END IF;
+-   END IF;
+-END;
+-/
+-SET SERVEROUTPUT OFF;
+-
+-rem =======================================================
+-rem create the HR schema user
+-rem =======================================================
+-
+-CREATE USER hr IDENTIFIED BY "&pass"
+-               DEFAULT TABLESPACE &tbs
+-               QUOTA UNLIMITED ON &tbs;
+-
+-GRANT CREATE MATERIALIZED VIEW,
+-      CREATE PROCEDURE,
+-      CREATE SEQUENCE,
+-      CREATE SESSION,
+-      CREATE SYNONYM,
+-      CREATE TABLE,
+-      CREATE TRIGGER,
+-      CREATE TYPE,
+-      CREATE VIEW
+-  TO hr;
+-
+-ALTER SESSION SET CURRENT_SCHEMA=HR;
+-ALTER SESSION SET NLS_LANGUAGE=American;
+-ALTER SESSION SET NLS_TERRITORY=America;
+-
+-rem =======================================================
+-rem create HR schema objects
+-rem =======================================================
+-
+-@@hr_create.sql
+-
+-rem =======================================================
+-rem populate tables with data
+-rem =======================================================
+-
+-@@hr_populate.sql
+-
+-rem =======================================================
+-rem create procedural objects
+-rem =======================================================
+-
+-@@hr_code.sql
+-
+-rem =======================================================
+-rem installation validation
+-rem =======================================================
+-
+-SET HEADING ON
+-rem reactivated by sub-scripts, turn it off again.
+-SET FEEDBACK OFF
+-
+-SELECT 'Verification:' AS "Installation verification" FROM dual;
+-
+-SELECT 'regions' AS "Table", 5 AS "provided", count(1) AS "actual" FROM hr.regions
+-UNION ALL
+-SELECT 'countries' AS "Table", 25 AS "provided", count(1) AS "actual" FROM hr.countries
+-UNION ALL
+-SELECT 'departments' AS "Table", 27 AS "provided", count(1) AS "actual" FROM hr.departments
+-UNION ALL
+-SELECT 'locations' AS "Table", 23 AS "provided", count(1) AS "actual" FROM hr.locations
+-UNION ALL
+-SELECT 'employees' AS "Table", 107 AS "provided", count(1) AS "actual" FROM hr.employees
+-UNION ALL
+-SELECT 'jobs' AS "Table", 19 AS "provided", count(1) AS "actual" FROM hr.jobs
+-UNION ALL
+-SELECT 'job_history' AS "Table", 10 AS "provided", count(1) AS "actual" FROM hr.job_history;
+-
+-rem
+-rem Installation finish text.
+-rem
+-rem the SELECT '' FROM DUAL statements serve to print new lines
+-rem and make the output more readable.
+-rem
+-
+-SELECT 'The installation of the sample schema is now finished.'  AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT 'Please check the installation verification output above.' AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT '' AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT 'You will now be disconnected from the database.' AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT '' AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT 'Thank you for using Oracle Database!' AS "Thank you!"
+-   FROM dual
+-UNION ALL
+-SELECT '' AS "Thank you!"
+-   FROM dual;
+-
+-rem stop writing to the log file
+-spool off
+-
+-rem
+-rem Exit from the session.
+-rem Use 'exit' and not 'disconnect' to keep behavior the same for when errors occur.
+-rem
+-exit
++-- MIGRATION: @@hr_create.sql, @@hr_populate.sql, @@hr_code.sql are not run from here. The
++--   mariadb client cannot run SQL*Plus scripts ('/' terminators, '@@'), so the Makefile loads
++--   them with tools/run_objects.py, as the user hr, after this script:
++--     make install-hr
++--   which then runs the verification query of the original script (tools/mariadb/hr_install_check.sql).
+diff -ru -x .gitkeep -x README.md -x README.txt corpus/oracle/hr/hr_populate.sql corpus/mariadb/hr/hr_populate.sql
 --- corpus/oracle/hr/hr_populate.sql
 +++ corpus/mariadb/hr/hr_populate.sql
 @@ -51,8 +51,13 @@
@@ -1671,3 +1872,52 @@ diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstal
 +      ) ;
  
  
+diff -ru -x .gitkeep -x README.md -x README.txt corpus/oracle/hr/hr_uninstall.sql corpus/mariadb/hr/hr_uninstall.sql
+--- corpus/oracle/hr/hr_uninstall.sql
++++ corpus/mariadb/hr/hr_uninstall.sql
+@@ -50,36 +50,23 @@
+ rem 
+ rem --------------------------------------------------------------------------
+ 
++-- MariaDB 11.8 port (sql_mode=ORACLE): every change is marked '-- MIGRATION:'.
++
+ SET ECHO OFF
+ 
+ -- Exit setup script on any error
+ WHENEVER SQLERROR EXIT SQL.SQLCODE
+ 
++
+ REM =======================================================
+ REM cleanup HR schema, if found
+ REM Use PL/SQL to avoid "user does not exist" error
+ REM =======================================================
+ 
+-SET SERVEROUTPUT ON;
+-DECLARE
+-   user_does_not_exist EXCEPTION;
+-   pragma exception_init(user_does_not_exist, -1918);
+-BEGIN
+-   EXECUTE IMMEDIATE 'DROP USER HR CASCADE';
+-   -- The next line will only be reached if the HR schema already exists.
+-   -- Otherwise the statement above will trigger an exception.
+-   DBMS_OUTPUT.PUT_LINE('HR schema has been dropped.');
+-EXCEPTION
+-   WHEN user_does_not_exist THEN
+-      -- Ignore error as the user to be dropped does not exist anyway
+-      DBMS_OUTPUT.PUT_LINE('HR schema does not exist, no actions performed.');
+-END;
+-/
+-SET SERVEROUTPUT OFF;
++-- MIGRATION: DROP USER HR CASCADE inside a PL/SQL block that ignores ORA-01918 -> two
++--   statements with IF EXISTS. The schema is a separate database in MariaDB, so it is
++--   dropped on its own.
++DROP DATABASE IF EXISTS hr;
++DROP USER IF EXISTS hr;
+ 
+---
+--- Disconnect again from database to prevent any accidental commands being
+--- executed as a privileged user.
+--- Use 'disconnect' instead of 'exit' to leave SQL*Plus Window open on Windows.
+---
+-disconnect
++-- MIGRATION: 'disconnect' is a SQL*Plus command; the loader closes the session itself.
