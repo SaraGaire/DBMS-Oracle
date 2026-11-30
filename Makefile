@@ -1,21 +1,76 @@
-# One command per task. Each team member adds targets in their own section.
+# One command per task, grouped by project part.
 PY      := .venv/bin/python
 MDB_VER := 11.8
 LATEST  := 13.0
 
-.PHONY: setup mariadb load baseline probe verify verify-naive verify-latest diff check \
+.PHONY: setup up mariadb oracle down status env-check oracle-load oracle-load-lms oracle-load-hr \
+        oracle-check install-hr uninstall-hr verify-configured check-env \
+        load baseline probe verify verify-naive verify-latest diff check \
         load-hr baseline-hr verify-hr verify-hr-naive verify-hr-latest check-hr
 
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -q -r requirements.txt
 
-# ---------- Person 1: environment (placeholder until the Oracle container lands) ----------
-mariadb:
-	docker start lms-mariadb 2>/dev/null || docker run -d --name lms-mariadb -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lms -p 3307:3306 mariadb:$(MDB_VER)
-	docker start lms-mariadb-13 2>/dev/null || docker run -d --name lms-mariadb-13 -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lms -p 3308:3306 mariadb:$(LATEST)
-	@until docker exec lms-mariadb mariadb -uroot -proot -e "select 1" >/dev/null 2>&1; do sleep 2; done; echo "MariaDB $(MDB_VER) ready on 3307"
-	@until docker exec lms-mariadb-13 mariadb -uroot -proot -e "select 1" >/dev/null 2>&1; do sleep 2; done; echo "MariaDB $(LATEST) ready on 3308"
+# ---------- Person 1: environment ----------
+# docker-compose.yml starts every database. Ports: Oracle 1521, MariaDB 11.8 3307,
+# MariaDB 13.0 3308, MariaDB 11.8 with config/mariadb-oracle.cnf 3309.
+ORA_LMS := sqlplus -S -L lms/lms@//localhost/FREEPDB1
+ORA_SYS := sqlplus -S -L system/oracle@//localhost/FREEPDB1
+CONFIGURED := MDB_PORT=3309
+
+up:                       ## start Oracle and the three MariaDB servers, wait until all are ready
+	docker compose up -d --wait
+
+mariadb:                  ## only the two MariaDB test servers (all that Part 2 needs)
+	docker compose up -d --wait mariadb mariadb-13
+
+oracle:                   ## only Oracle
+	docker compose up -d --wait oracle
+
+down:                     ## stop and remove the containers (the loaded Oracle data is kept)
+	docker compose down
+
+status:
+	docker compose ps
+
+env-check:                ## the configured server really runs with the Oracle-like settings
+	docker exec lms-mariadb-configured mariadb -uroot -proot -e \
+	  "SELECT @@GLOBAL.sql_mode, @@GLOBAL.autocommit, @@GLOBAL.collation_server"
+
+# The ORIGINAL code from corpus/oracle/ goes into real Oracle, unchanged.
+oracle-load: oracle-load-lms oracle-load-hr
+
+oracle-load-lms:          ## LMS: run_all.sql as user lms (it drops old objects first, so it can be rerun)
+	echo exit | docker exec -i -w /corpus/lms lms-oracle $(ORA_LMS) @run_all.sql > results/oracle/lms_load.log
+	@echo "LMS loaded into Oracle (log: results/oracle/lms_load.log)"
+
+# hr_install.sql asks 3 questions: password (hr), tablespace (Enter = default), overwrite (YES).
+# The password prompt is hidden, and a hidden prompt reads everything already waiting in
+# the pipe, so the password goes first and the other two answers follow after a pause.
+oracle-load-hr:           ## HR: the original hr_install.sql, as SYSTEM
+	(echo hr; sleep 5; printf '\nYES\n') | docker exec -i -w /tmp lms-oracle $(ORA_SYS) @/corpus/hr/hr_install.sql > results/oracle/hr_load.log
+	@echo "HR loaded into Oracle (log: results/oracle/hr_load.log)"
+
+oracle-check:             ## every object compiled, nothing invalid, row counts (saved in results/oracle/)
+	docker exec -i lms-oracle $(ORA_LMS) @/tools/check.sql > results/oracle/lms_check.txt; s=$$?; cat results/oracle/lms_check.txt; exit $$s
+	docker exec -i lms-oracle sqlplus -S -L hr/hr@//localhost/FREEPDB1 @/tools/check.sql > results/oracle/hr_check.txt; s=$$?; cat results/oracle/hr_check.txt; exit $$s
+
+# HR install for MariaDB, on the configured server: corpus/mariadb/hr/hr_install.sql
+# creates the database and user hr (as root), then the schema is loaded AS hr.
+install-hr:
+	$(CONFIGURED) MDB_DATABASE=mysql $(PY) tools/run_objects.py --quiet corpus/mariadb/hr/hr_install.sql
+	$(CONFIGURED) MDB_USER=hr MDB_PASSWORD=hr MDB_DATABASE=hr $(PY) tools/run_objects.py --reset --quiet $(HR_LOAD)
+	docker exec -i lms-mariadb-configured mariadb -uhr -phr hr < tools/mariadb/hr_install_check.sql
+
+uninstall-hr:
+	$(CONFIGURED) MDB_DATABASE=mysql $(PY) tools/run_objects.py --quiet corpus/mariadb/hr/hr_uninstall.sql
+
+verify-configured:        ## all test cases on the configured server
+	$(CONFIGURED) $(PY) tools/verify_objects.py
+	$(CONFIGURED) $(PY) tools/verify_objects.py --cases $(HR_CASES)
+
+check-env: up env-check oracle-load oracle-check install-hr verify-configured   ## the whole Part 1 test
 
 # ---------- Person 2: migration and compatibility matrix ----------
 load:                     ## migrated corpus into MariaDB 11.8, recommended settings
@@ -44,7 +99,7 @@ NO_TIMES := perl -pe 's/^((?:---|\+\+\+) \S+)\t.*/$$1/'
 
 diff:                     ## regenerate the migration diffs
 	diff -ru corpus/oracle/lms corpus/mariadb/lms | $(NO_TIMES) > results/diffs/lms.diff
-	diff -ru -x .gitkeep -x README.md -x README.txt -x hr_install.sql -x hr_uninstall.sql \
+	diff -ru -x .gitkeep -x README.md -x README.txt \
 	  corpus/oracle/hr corpus/mariadb/hr | $(NO_TIMES) > results/diffs/hr.diff
 
 check: load verify verify-latest diff   ## run before every commit to the migration part
