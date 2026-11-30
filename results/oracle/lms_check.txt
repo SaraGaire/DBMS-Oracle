@@ -1,0 +1,94 @@
+
+SCHEMA_NAME
+------------
+LMS
+
+Objects
+
+OBJECT_TYPE	     OBJECT_NAME		    STATUS
+-------------------- ------------------------------ --------
+FUNCTION	     FN_CALC_FINE		    VALID
+FUNCTION	     FN_LOAN_DAYS		    VALID
+FUNCTION	     FN_MEMBER_DUES		    VALID
+INDEX		     IX_BA_AUTHOR		    VALID
+INDEX		     IX_BOOKS_CATEGORY		    VALID
+INDEX		     IX_BOOKS_PUBLISHER 	    VALID
+INDEX		     IX_BOOKS_TITLE		    VALID
+INDEX		     IX_LOANS_BOOK		    VALID
+INDEX		     IX_LOANS_MEMBER		    VALID
+INDEX		     IX_LOANS_OPEN		    VALID
+INDEX		     PK_BOOK_AUTHORS		    VALID
+INDEX		     UQ_BOOKS_ISBN		    VALID
+INDEX		     UQ_CATEGORIES_NAME 	    VALID
+INDEX		     UQ_FINES_LOAN		    VALID
+INDEX		     UQ_MEMBERS_EMAIL		    VALID
+INDEX		     UQ_PUBLISHERS_NAME 	    VALID
+INDEX		     UQ_STAFF_EMAIL		    VALID
+PROCEDURE	     ISSUE_BOOK 		    VALID
+PROCEDURE	     PAY_FINE			    VALID
+PROCEDURE	     RETURN_BOOK		    VALID
+SEQUENCE	     SEQ_AUDIT			    VALID
+SEQUENCE	     SEQ_AUTHOR 		    VALID
+SEQUENCE	     SEQ_BOOK			    VALID
+SEQUENCE	     SEQ_CATEGORY		    VALID
+SEQUENCE	     SEQ_FINE			    VALID
+SEQUENCE	     SEQ_LOAN			    VALID
+SEQUENCE	     SEQ_MEMBER 		    VALID
+SEQUENCE	     SEQ_PUBLISHER		    VALID
+SEQUENCE	     SEQ_STAFF			    VALID
+TABLE		     AUTHORS			    VALID
+TABLE		     BOOKS			    VALID
+TABLE		     BOOK_AUDIT 		    VALID
+TABLE		     BOOK_AUTHORS		    VALID
+TABLE		     CATEGORIES 		    VALID
+TABLE		     FINES			    VALID
+TABLE		     LOANS			    VALID
+TABLE		     MEMBERS			    VALID
+TABLE		     PUBLISHERS 		    VALID
+TABLE		     STAFF			    VALID
+TRIGGER 	     TRG_BOOKS_AUDIT		    VALID
+TRIGGER 	     TRG_LOANS_AI		    VALID
+TRIGGER 	     TRG_LOANS_AU_RETURN	    VALID
+VIEW		     V_ACTIVE_LOANS		    VALID
+VIEW		     V_BOOK_CATALOG		    VALID
+VIEW		     V_MEMBER_SUMMARY		    VALID
+VIEW		     V_OVERDUE_LOANS		    VALID
+
+Objects by type
+
+OBJECT_TYPE		  TOTAL
+-------------------- ----------
+FUNCTION		      3
+INDEX			     14
+PROCEDURE		      3
+SEQUENCE		      9
+TABLE			     10
+TRIGGER 		      3
+VIEW			      4
+
+Constraints by type (P primary key, R foreign key, U unique, C check or not null)
+
+CONSTRAINT_TYPE      TOTAL
+--------------- ----------
+C			41
+P			10
+R			 8
+U			 6
+
+Disabled triggers
+
+Compile errors (there should be none)
+
+Rows per table
+AUTHORS 	      0
+BOOKS		      0
+BOOK_AUDIT	      0
+BOOK_AUTHORS	      0
+CATEGORIES	      0
+FINES		      0
+LOANS		      0
+MEMBERS 	      0
+PUBLISHERS	      0
+STAFF		      0
+
+Result: 0 invalid objects, 0 compile errors
