@@ -1,4 +1,4 @@
-# Migration guide: Oracle → MariaDB compatibility work (Person 2)
+# Migration guide: Oracle → MariaDB under `sql_mode=ORACLE`
 
 What happened to each object of `corpus/oracle/lms` and `corpus/oracle/hr` when it ran on MariaDB under `sql_mode=ORACLE`, with the evidence.
 
@@ -67,7 +67,19 @@ Every rule below keeps `diff -ru corpus/oracle/<name> corpus/mariadb/<name>` an 
 One logical part per commit, prefixed by area, so the history can be pushed and reviewed piece by piece:
 `corpus:` (Oracle source), `migrate:` (corpus/mariadb/), `probe:`, `verify:`, `tools:`, `docs:`. Commit generated outputs (`results/probes/`, `results/verify/results_*.json`, `results/diffs/*.diff`) together with the change that produced them.
 
-## Hand-offs
+## Environment
 
-- **Person 1 (environment):** pin `mariadb:11.8` and mount `config/mariadb-oracle.cnf`. HR's `hr_install.sql`/`hr_uninstall.sql` (Oracle user + tablespace) were not ported; in MariaDB that is `CREATE DATABASE hr` and a user granted on it. The `mariadb` target in the Makefile is a placeholder to replace with the real setup (compose file, Oracle container, healthchecks). The loader needs `requirements.txt`. The Oracle originals live only in `corpus/oracle/<name>/`; the LMS corpus is in `corpus/oracle/lms/`, next to `hr/`.
-- **Person 3 (harness and guide):** `tests/cases_lms.json` and `tests/cases_hr.json` already hold inputs and Oracle-expected results per object, so run the same cases against the Oracle container. See "Notes for the team" in the matrix for non-deterministic queries and the normalisation needed. `SILENT_DIFFERENCES.md` §1 is the guide's NULL section.
+[`docker-compose.yml`](../docker-compose.yml) starts everything the project uses:
+
+| Service | Port | Role |
+|---|---|---|
+| `mariadb` | 3307 | MariaDB 11.8, stock settings (the pinned target) |
+| `mariadb-13` | 3308 | MariaDB 13.0, stock settings (version watch) |
+| `mariadb-configured` | 3309 | MariaDB 11.8 with [`config/mariadb-oracle.cnf`](../config/mariadb-oracle.cnf) mounted |
+| `oracle` | 1521 | Oracle Database Free 23ai, for the original `corpus/oracle/` code |
+
+`make mariadb` starts the two test servers. `make up` starts all four. HR's Oracle `hr_install.sql` / `hr_uninstall.sql` (user + tablespace + `ACCEPT` prompts) stay Oracle-only; on MariaDB the equivalent is `CREATE DATABASE hr` plus a granted user (`make install-hr`).
+
+## Oracle side-by-side
+
+`tests/cases_lms.json` and `tests/cases_hr.json` hold inputs and expected results per object. Run them on MariaDB with `make check` / `make check-hr`, and on Oracle with `make oracle-verify` (needs `make up` first). MariaDB-only cases (EXPLAIN plans, the invisible `title_upper` column, `changed_by = root`) are skipped on Oracle and named in the JSON. See "Notes for the team" in the matrix for number normalisation and error-code mapping. `SILENT_DIFFERENCES.md` §1 is the NULL section of this guide.

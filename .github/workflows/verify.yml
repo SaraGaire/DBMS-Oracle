@@ -1,0 +1,90 @@
+name: verify
+
+on:
+  push:
+    branches: [main, "**/ci-*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mariadb:
+    name: MariaDB ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["11.8", "13.0"]
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.version }}
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: lms
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup
+        run: make setup
+      - name: LMS cases
+        env:
+          MDB_PORT: "3307"
+        run: |
+          .venv/bin/python tools/verify_objects.py \
+            --json "results/verify/results_recommended_${{ matrix.version }}.json"
+      - name: HR cases
+        env:
+          MDB_PORT: "3307"
+        run: |
+          .venv/bin/python tools/verify_objects.py --cases tests/cases_hr.json \
+            --json "results/verify/results_hr_recommended_${{ matrix.version }}.json"
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: mariadb-${{ matrix.version }}-results
+          path: results/verify/results_*_${{ matrix.version }}.json
+
+  oracle:
+    name: Oracle Free behavioral cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup Python
+        run: make setup
+      - name: Start Oracle Database Free
+        run: docker compose up -d --wait oracle
+      - name: Load LMS and HR into Oracle
+        run: |
+          make oracle-load
+          make oracle-check
+      - name: LMS cases on Oracle
+        run: |
+          .venv/bin/python tools/verify_oracle.py \
+            --cases tests/cases_lms.json \
+            --json results/oracle/cases_lms.json
+      - name: HR cases on Oracle
+        env:
+          ORA_USER: hr
+          ORA_PASSWORD: hr
+        run: |
+          .venv/bin/python tools/verify_oracle.py \
+            --cases tests/cases_hr.json \
+            --json results/oracle/cases_hr.json
+      - name: Upload Oracle results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-results
+          path: results/oracle/
