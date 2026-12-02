@@ -1,0 +1,409 @@
+{
+  "database": "Oracle Database Free",
+  "corpus": "hr",
+  "dsn": "localhost:1521/FREEPDB1",
+  "results": [
+    {
+      "object": "REGIONS",
+      "case": "5 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "COUNTRIES",
+      "case": "25 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "DEPARTMENTS",
+      "case": "27 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "LOCATIONS",
+      "case": "23 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "107 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "JOBS",
+      "case": "19 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "JOB_HISTORY",
+      "case": "10 rows loaded (hr_install verification)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "hire dates from DATE literals = Oracle TO_DATE values (min, max, distinct)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "hire_date of 100 and 206",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "JOB_HISTORY",
+      "case": "start dates from DATE literals",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "valid insert",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "last_name NULL -> ORA-01400 (emp_last_name_nn)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"EMPLOYEES\".\"LAST_NAME\")"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "last_name '' is NULL -> ORA-01400",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"EMPLOYEES\".\"LAST_NAME\")"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "salary 0 -> ORA-02290 (emp_salary_min)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2290: ORA-02290: check constraint (HR.EMP_SALARY_MIN) violated"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "salary 0.01 boundary accepted",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "commission_pct 0.994 rounds to 0.99 (NUMBER(2,2))",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "commission_pct 1 -> ORA-01438 (not silently 0.99)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1438: ORA-01438: value 1 greater than specified precision (2, 2) for column"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "duplicate email -> ORA-00001 (emp_email_uk)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1: ORA-00001: unique constraint (HR.EMP_EMAIL_UK) violated on table HR.EMPLOYEES columns (EMAIL)"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "email differing only in case is a different value",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "unknown department -> ORA-02291 (emp_dept_fk)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2291: ORA-02291: integrity constraint (HR.EMP_DEPT_FK) violated - parent key not found"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "unknown manager -> ORA-02291 (emp_manager_fk, self reference)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2291: ORA-02291: integrity constraint (HR.EMP_MANAGER_FK) violated - parent key not found"
+    },
+    {
+      "object": "EMPLOYEES",
+      "case": "delete a manager -> ORA-02292 (child rows exist)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2292: ORA-02292: integrity constraint (HR.DEPT_MGR_FK) violated - child record found"
+    },
+    {
+      "object": "DEPARTMENTS",
+      "case": "dept_mgr_fk is enforced again after the load",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2291: ORA-02291: integrity constraint (HR.DEPT_MGR_FK) violated - parent key not found"
+    },
+    {
+      "object": "COUNTRIES",
+      "case": "country_id is case-sensitive ('it' next to 'IT')",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "COUNTRIES",
+      "case": "duplicate country_id -> ORA-00001",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1: ORA-00001: unique constraint (HR.COUNTRY_C_ID_PK) violated on table HR.COUNTRIES columns (COUNTRY_ID)"
+    },
+    {
+      "object": "COUNTRIES",
+      "case": "unknown region -> ORA-02291 (countr_reg_fk)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2291: ORA-02291: integrity constraint (HR.COUNTR_REG_FK) violated - parent key not found"
+    },
+    {
+      "object": "LOCATIONS",
+      "case": "city NULL -> ORA-01400 (loc_city_nn)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"LOCATIONS\".\"CITY\")"
+    },
+    {
+      "object": "JOBS",
+      "case": "job_title '' is NULL -> ORA-01400",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"JOBS\".\"JOB_TITLE\")"
+    },
+    {
+      "object": "JOB_HISTORY",
+      "case": "end_date = start_date -> ORA-02290 (jhist_date_interval)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2290: ORA-02290: check constraint (HR.JHIST_DATE_INTERVAL) violated"
+    },
+    {
+      "object": "LOCATIONS_SEQ",
+      "case": "first value 3300",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "DEPARTMENTS_SEQ",
+      "case": "first value 280, then 290",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMPLOYEES_SEQ",
+      "case": "first value 207",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "LOCATIONS_SEQ",
+      "case": "MAXVALUE 9900 is the last value",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "LOCATIONS_SEQ",
+      "case": "NOCYCLE: past MAXVALUE -> ORA-08004",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 8004: ORA-08004: Sequence LOCATIONS_SEQ.NEXTVAL exceeds MAXVALUE and cannot be instantiated."
+    },
+    {
+      "object": "EMP_DETAILS_VIEW",
+      "case": "106 rows (178 has no department, inner join)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMP_DETAILS_VIEW",
+      "case": "joined columns for 100",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "EMP_DETAILS_VIEW",
+      "case": "UPDATE through view -> ORA-42399 (read only)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 42399: ORA-42399: cannot perform a DML operation on a read-only view"
+    },
+    {
+      "object": "EMP_DETAILS_VIEW",
+      "case": "DELETE through view -> ORA-42399 (read only)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 42399: ORA-42399: cannot perform a DML operation on a read-only view"
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "inserts one row",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "NULL department allowed",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "NULL end_date -> ORA-01400",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"JOB_HISTORY\".\"END_DATE\")"
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "'' job_id is NULL -> ORA-01400",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"HR\".\"JOB_HISTORY\".\"JOB_ID\")"
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "end before start -> ORA-02290",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2290: ORA-02290: check constraint (HR.JHIST_DATE_INTERVAL) violated"
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "unknown job -> ORA-02291 (jhist_job_fk)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2291: ORA-02291: integrity constraint (HR.JHIST_JOB_FK) violated - parent key not found"
+    },
+    {
+      "object": "ADD_JOB_HISTORY",
+      "case": "duplicate (employee, start_date) -> ORA-00001",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1: ORA-00001: unique constraint (HR.JHIST_EMP_ID_ST_DATE_PK) violated on table HR.JOB_HISTORY columns (EMPLOYEE_ID, START_DATE)"
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "job change records the old job",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "department change records the old department",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "fires when job_id is SET to its own value",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "does not fire on other columns",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "hire_date already in history -> ORA-00001, UPDATE rejected",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1: ORA-00001: unique constraint (HR.JHIST_EMP_ID_ST_DATE_PK) violated on table HR.JOB_HISTORY columns (EMPLOYEE_ID, START_DATE)"
+    },
+    {
+      "object": "UPDATE_JOB_HISTORY",
+      "case": "second change on the same day -> ORA-00001",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1: ORA-00001: unique constraint (HR.JHIST_EMP_ID_ST_DATE_PK) violated on table HR.JOB_HISTORY columns (EMPLOYEE_ID, START_DATE)"
+    },
+    {
+      "object": "SECURE_EMPLOYEES",
+      "case": "installed disabled: DML on employees works at any hour",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "SECURE_DML",
+      "case": "weekend test is true on a Saturday",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "SECURE_DML",
+      "case": "weekend test is false on a Wednesday",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "SECURE_DML",
+      "case": "office hours: 18:00 inside, 18:01 outside",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "SECURE_DML",
+      "case": "office hours: 07:59 outside, 08:00 inside",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "SECURE_DML",
+      "case": "-20205 text when the shim raises it",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20205: ORA-20205: You may only make changes during normal office hours"
+    }
+  ],
+  "passed": 57,
+  "run": 57,
+  "skipped": 0
+}
