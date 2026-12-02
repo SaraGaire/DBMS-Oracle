@@ -4,7 +4,7 @@ MDB_VER := 11.8
 LATEST  := 13.0
 
 .PHONY: setup up mariadb oracle down status env-check oracle-load oracle-load-lms oracle-load-hr \
-        oracle-check install-hr uninstall-hr verify-configured check-env \
+        oracle-check oracle-verify install-hr uninstall-hr verify-configured check-env \
         load baseline probe verify verify-naive verify-latest diff check \
         load-hr baseline-hr verify-hr verify-hr-naive verify-hr-latest check-hr
 
@@ -45,16 +45,21 @@ oracle-load-lms:          ## LMS: run_all.sql as user lms (it drops old objects 
 	echo exit | docker exec -i -w /corpus/lms lms-oracle $(ORA_LMS) @run_all.sql > results/oracle/lms_load.log
 	@echo "LMS loaded into Oracle (log: results/oracle/lms_load.log)"
 
-# hr_install.sql asks 3 questions: password (hr), tablespace (Enter = default), overwrite (YES).
-# The password prompt is hidden, and a hidden prompt reads everything already waiting in
-# the pipe, so the password goes first and the other two answers follow after a pause.
-oracle-load-hr:           ## HR: the original hr_install.sql, as SYSTEM
-	(echo hr; sleep 5; printf '\nYES\n') | docker exec -i -w /tmp lms-oracle $(ORA_SYS) @/corpus/hr/hr_install.sql > results/oracle/hr_load.log
+# Non-interactive bootstrap (drops/recreates HR user), then install schema as HR.
+oracle-load-hr:           ## HR: create user and install schema
+	docker exec -i lms-oracle $(ORA_SYS) @/tools/hr_bootstrap.sql > results/oracle/hr_load.log
+	echo exit | docker exec -i -w /corpus/hr lms-oracle sqlplus -S -L hr/hr@//localhost/FREEPDB1 @hr_create.sql >> results/oracle/hr_load.log
+	echo exit | docker exec -i -w /corpus/hr lms-oracle sqlplus -S -L hr/hr@//localhost/FREEPDB1 @hr_populate.sql >> results/oracle/hr_load.log
+	echo exit | docker exec -i -w /corpus/hr lms-oracle sqlplus -S -L hr/hr@//localhost/FREEPDB1 @hr_code.sql >> results/oracle/hr_load.log
 	@echo "HR loaded into Oracle (log: results/oracle/hr_load.log)"
 
 oracle-check:             ## every object compiled, nothing invalid, row counts (saved in results/oracle/)
 	docker exec -i lms-oracle $(ORA_LMS) @/tools/check.sql > results/oracle/lms_check.txt; s=$$?; cat results/oracle/lms_check.txt; exit $$s
 	docker exec -i lms-oracle sqlplus -S -L hr/hr@//localhost/FREEPDB1 @/tools/check.sql > results/oracle/hr_check.txt; s=$$?; cat results/oracle/hr_check.txt; exit $$s
+
+oracle-verify: oracle-load ## behavioral cases against real Oracle (skips MariaDB-only cases)
+	$(PY) tools/verify_oracle.py --cases tests/cases_lms.json --json results/oracle/cases_lms.json
+	ORA_USER=hr ORA_PASSWORD=hr $(PY) tools/verify_oracle.py --cases tests/cases_hr.json --json results/oracle/cases_hr.json
 
 # HR install for MariaDB, on the configured server: corpus/mariadb/hr/hr_install.sql
 # creates the database and user hr (as root), then the schema is loaded AS hr.
