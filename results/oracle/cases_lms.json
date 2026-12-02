@@ -1,0 +1,444 @@
+{
+  "database": "Oracle Database Free",
+  "corpus": "lms",
+  "dsn": "localhost:1521/FREEPDB1",
+  "results": [
+    {
+      "object": "fn_calc_fine",
+      "case": "returned on due date",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "returned early",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "5 days late, same month",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "6 days late across a month boundary",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "3 days late across a year boundary",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "time of day ignored (TRUNC semantics)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "NULL return date -> 0",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_calc_fine",
+      "case": "NULL due date -> NULL",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "STUDENT",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "FACULTY",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "PUBLIC",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "NULL falls to ELSE",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "empty string falls to ELSE",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "lowercase 'student' is not 'STUDENT' (binary compare)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_loan_days",
+      "case": "trailing space 'STUDENT ' is not 'STUDENT'",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_member_dues",
+      "case": "member with one unpaid fine",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_member_dues",
+      "case": "member whose fine is paid",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_member_dues",
+      "case": "unknown member",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fn_member_dues",
+      "case": "NULL member",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "issue_book",
+      "case": "success returns new loan id via OUT param",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "issue_book",
+      "case": "success: dates, PUBLIC period 7 days, stock decremented",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "issue_book",
+      "case": "FACULTY period 30 days",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "issue_book",
+      "case": "suspended member -> -20001",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20001: ORA-20001: Member is suspended."
+    },
+    {
+      "object": "issue_book",
+      "case": "no copies -> -20002",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20002: ORA-20002: No copies available."
+    },
+    {
+      "object": "issue_book",
+      "case": "unpaid fines -> -20003",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20003: ORA-20003: Member has unpaid fines."
+    },
+    {
+      "object": "issue_book",
+      "case": "loan limit (PUBLIC = 2) -> -20004",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20004: ORA-20004: Loan limit of 2 reached."
+    },
+    {
+      "object": "issue_book",
+      "case": "unknown book -> -20005",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20005: ORA-20005: Book or member not found."
+    },
+    {
+      "object": "issue_book",
+      "case": "unknown member -> -20005",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20005: ORA-20005: Book or member not found."
+    },
+    {
+      "object": "issue_book",
+      "case": "NULL book id -> -20005",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20005: ORA-20005: Book or member not found."
+    },
+    {
+      "object": "issue_book",
+      "case": "rejected call leaves no partial changes",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "issue_book",
+      "case": "SQLERRM seen by a PL/SQL caller",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "return_book",
+      "case": "overdue return (default date) restocks and fines",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "return_book",
+      "case": "default return date is today",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "return_book",
+      "case": "on-time return with explicit date -> no fine",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "return_book",
+      "case": "already returned -> -20006",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20006: ORA-20006: Loan not found or already returned."
+    },
+    {
+      "object": "return_book",
+      "case": "unknown loan -> -20006",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20006: ORA-20006: Loan not found or already returned."
+    },
+    {
+      "object": "pay_fine",
+      "case": "pays an open fine",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "pay_fine",
+      "case": "already paid -> -20007",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20007: ORA-20007: Fine not found or already paid."
+    },
+    {
+      "object": "pay_fine",
+      "case": "unknown fine -> -20007",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 20007: ORA-20007: Fine not found or already paid."
+    },
+    {
+      "object": "trg_loans_ai",
+      "case": "historical (already returned) loan does not touch stock",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_loans_ai",
+      "case": "open loan decrements stock",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_loans_ai",
+      "case": "loan_date column default is today",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_loans_au_return",
+      "case": "late return via UPDATE creates fine",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_loans_au_return",
+      "case": "updating another column does not restock",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_loans_au_return",
+      "case": "changing an existing return date does not restock again",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_books_audit",
+      "case": "title update is audited",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_books_audit",
+      "case": "non-title update is not audited",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_books_audit",
+      "case": "delete is audited",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "trg_books_audit",
+      "case": "insert audit row: changed_by is the bare user name",
+      "ok": true,
+      "skipped": true,
+      "detail": "skipped: expects changed_by=root (MariaDB); on Oracle the connected user is LMS"
+    },
+    {
+      "object": "v_book_catalog",
+      "case": "authors aggregated in name order",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "v_book_catalog",
+      "case": "book without authors -> NULL",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "v_active_loans",
+      "case": "open loans",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "v_overdue_loans",
+      "case": "days overdue and fine so far",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "v_member_summary",
+      "case": "loan counts and dues",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "v_member_summary",
+      "case": "member with no loans (inherited corpus bug: open_loans = 1 on Oracle too)",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "ix_books_title",
+      "case": "UPPER(title) lookup uses the index",
+      "ok": true,
+      "skipped": true,
+      "detail": "skipped: EXPLAIN plan shape is MariaDB-specific; Oracle uses a function-based index instead"
+    },
+    {
+      "object": "ix_books_title",
+      "case": "SELECT * does not expose the helper column",
+      "ok": true,
+      "skipped": true,
+      "detail": "skipped: title_upper invisible column is the MariaDB rewrite of the function-based index"
+    },
+    {
+      "object": "members",
+      "case": "empty first_name is rejected (Oracle ORA-01400)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1400: ORA-01400: cannot insert NULL into (\"LMS\".\"MEMBERS\".\"FIRST_NAME\")"
+    },
+    {
+      "object": "members",
+      "case": "empty phone is stored as NULL",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "members",
+      "case": "lowercase member_type violates CHECK (Oracle ORA-02290)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 2290: ORA-02290: check constraint (LMS.CK_MEMBERS_TYPE) violated"
+    },
+    {
+      "object": "members",
+      "case": "emails differing only in case are distinct",
+      "ok": true,
+      "skipped": false,
+      "detail": ""
+    },
+    {
+      "object": "fines",
+      "case": "division by zero is an error (Oracle ORA-01476)",
+      "ok": true,
+      "skipped": false,
+      "detail": "error 1476: ORA-01476: divisor is equal to zero"
+    }
+  ],
+  "passed": 59,
+  "run": 59,
+  "skipped": 3
+}

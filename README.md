@@ -10,7 +10,7 @@ MariaDB's `sql_mode=ORACLE` accepts a large subset of PL/SQL. This repository ta
 make setup && make mariadb && make check && make check-hr
 ```
 
-That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verification case. Expect `62/62` and `57/57`.
+That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verification case. Expect `62/62` and `57/57`. The same behavioral cases also pass on Oracle Database Free (`make oracle-verify`): `59/59` LMS after skipping 3 MariaDB-only cases, and `57/57` HR. Evidence is in [`results/oracle/`](results/oracle/).
 
 | | LMS | HR |
 |---|---|---|
@@ -19,6 +19,7 @@ That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verifi
 | Needed a change | 10 | 15 |
 | No MariaDB equivalent | 0 | 1 |
 | Cases passing (MariaDB 11.8 and 13.0) | 62 / 62 | 57 / 57 |
+| Cases passing on Oracle Database Free | 59 / 59 (3 MariaDB-only skipped) | 57 / 57 |
 | Wrong answer with only `sql_mode=ORACLE` | 7 | 6 |
 
 The two schemas: **LMS**, a Library Management System with tables, triggers, procedures, functions and views; and **HR**, Oracle's own Human Resources sample schema.
