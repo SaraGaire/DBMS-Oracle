@@ -22,7 +22,15 @@ That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verifi
 | Cases passing on Oracle Database Free | 59 / 59 (3 MariaDB-only skipped) | 57 / 57 |
 | Wrong answer with only `sql_mode=ORACLE` | 7 | 6 |
 
-The two schemas: **LMS**, a Library Management System with tables, triggers, procedures, functions and views; and **HR**, Oracle's own Human Resources sample schema.
+The two schemas: **LMS**, a Library Management System with tables, triggers, procedures, functions and views; and **HR**, Oracle's own Human Resources sample schema. Both keep the Oracle originals in `corpus/oracle/` untouched and the migrated copies in `corpus/mariadb/`, so `results/diffs/` is an honest record of every change.
+
+## Method
+
+1. Load the unchanged Oracle files under plain `sql_mode=ORACLE` (`make baseline`) and record what fails.
+2. Isolate each failure with a one-feature probe (`make probe`, 125 probes).
+3. Make the smallest change that works, with a `-- MIGRATION:` comment naming what and why; shared built-ins go in `00_compat.sql` / `hr_compat.sql`.
+4. Verify on MariaDB 11.8 and 13.0 with object-level cases (`make check`, `make check-hr`), including the naive settings that expose silent wrong answers.
+5. Run the same behavioral cases on Oracle Database Free (`make oracle-verify`) so "matches Oracle" means a second engine, not only the documentation.
 
 ## Where Oracle mode loses
 
