@@ -146,7 +146,7 @@ Of the **32 schema objects**:
 
 ### Install scripts (`hr_install.sql`, `hr_uninstall.sql`)
 
-Not ported. They create and drop an Oracle **user** with a tablespace and quota, prompt with `ACCEPT`, and query `DBA_TABLESPACES`/`DATABASE_PROPERTIES`. In MariaDB a schema is a database, so this is `CREATE DATABASE hr` and a `CREATE USER … GRANT` on it, which belongs with the environment setup (Person 1). The install script's row-count check is kept as 7 verification cases. `make load-hr` does the rest.
+Rewritten for MariaDB. The Oracle scripts create and drop an Oracle **user** with a tablespace and quota, prompt with `ACCEPT`, and query `DBA_TABLESPACES`/`DATABASE_PROPERTIES`. In MariaDB a schema is a database, so [`corpus/mariadb/hr/hr_install.sql`](../corpus/mariadb/hr/hr_install.sql) creates database `hr` and user `hr` with a `GRANT` on it, and [`hr_uninstall.sql`](../corpus/mariadb/hr/hr_uninstall.sql) drops both. `make install-hr` runs the install as root, loads the schema as `hr` and checks the row counts; `make uninstall-hr` removes it. The install script's row-count check is also kept as 7 verification cases.
 
 ## Feature matrix (reusable for other code bases)
 
@@ -215,6 +215,7 @@ Probe IDs refer to [`tools/probe_features.py`](../tools/probe_features.py). Raw 
 ## Notes for the team
 
 - **Inherited bug in the corpus** (same on Oracle): `V_MEMBER_SUMMARY` reports `open_loans = 1` for a member with no loans. The LEFT JOIN row has `return_date IS NULL`. The fix is `COUNT(CASE WHEN l.loan_id IS NOT NULL AND l.return_date IS NULL THEN 1 END)`. It is left unfixed in both folders so the migration diff stays clean, and is pinned by a verification case.
+- **Fixed in the corpus** (comments only): 48 lines of `04_data.sql` ended with `; -- N`. SQL*Plus on Oracle Free 23ai does not end a statement there, so `make oracle-load-lms` failed with ORA-03405 and left every LMS table empty. The comment now comes before the semicolon (`… /* N */;`), in both folders, so the migration diff is unchanged. No statement changed.
 - **Side-by-side harness:** `make check` / `make check-hr` on MariaDB; `make oracle-verify` on Oracle Database Free (`tools/verify_oracle.py`). Q5 (`FETCH FIRST 3`) has ties at `times_borrowed = 1`, and Q9 has no `ORDER BY`, so row order is not deterministic on either database — the case files pin order where it matters. NUMBER-without-precision values come back as `1.0`/`125.0` from MariaDB, so `verify_objects.norm` normalises numbers. Application errors: Oracle `ORA-20001` ↔ MariaDB `20001`. Constraint errors are mapped in `tools/verify_oracle.py` (ORA-01400 ↔ 1048, ORA-02290 ↔ 4025, ORA-02291 ↔ 1452, ORA-02292 ↔ 1451, ORA-00001 ↔ 1062, ORA-01438 ↔ 1264, ORA-08004 ↔ 4084, ORA-42399 ↔ 1288, ORA-01476 ↔ 1365).
 - **HR load:** [`tests/cases_hr.json`](../tests/cases_hr.json) names its own corpus and load order (`"corpus"`, `"load"`). Oracle `hr_install.sql` / `hr_uninstall.sql` (user, tablespace, `ACCEPT` prompts) stay Oracle-only; MariaDB uses `CREATE DATABASE hr` plus a granted user (`make install-hr`).
 - **Configured server:** mount [`mariadb-oracle.cnf`](../config/mariadb-oracle.cnf) so every connection gets the four settings. `make env-check` confirms `sql_mode`, `autocommit=0` and `utf8mb4_nopad_bin` on the configured container.
