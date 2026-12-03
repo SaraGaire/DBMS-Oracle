@@ -17,9 +17,8 @@ What happened to each object of `corpus/oracle/lms` and `corpus/oracle/hr` when 
 
 ```sh
 # MariaDB 11.8 (pinned target) and 13.0 (latest, for the version watch)
-docker run -d --name lms-mariadb    -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lms -p 3307:3306 mariadb:11.8
-docker run -d --name lms-mariadb-13 -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lms -p 3308:3306 mariadb:13.0
-python3 -m venv .venv && .venv/bin/pip install pymysql==1.1.1
+docker compose up -d --wait mariadb mariadb-13   # same as: make mariadb
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # same as: make setup
 
 # 1. Baseline: the UNCHANGED Oracle files, plain sql_mode=ORACLE
 .venv/bin/python tools/run_objects.py --reset --sql-mode ORACLE --autocommit 1 --collation default --quiet \

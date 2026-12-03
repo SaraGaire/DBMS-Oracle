@@ -80,15 +80,15 @@ Disabled triggers
 Compile errors (there should be none)
 
 Rows per table
-AUTHORS 	      0
-BOOKS		      0
-BOOK_AUDIT	      0
-BOOK_AUTHORS	      0
-CATEGORIES	      0
-FINES		      0
-LOANS		      0
-MEMBERS 	      0
-PUBLISHERS	      0
-STAFF		      0
+AUTHORS 	      10
+BOOKS		      8
+BOOK_AUDIT	      8
+BOOK_AUTHORS	      10
+CATEGORIES	      5
+FINES		      3
+LOANS		      9
+MEMBERS 	      6
+PUBLISHERS	      5
+STAFF		      3
 
 Result: 0 invalid objects, 0 compile errors
