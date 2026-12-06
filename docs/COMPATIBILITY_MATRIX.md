@@ -150,6 +150,8 @@ Rewritten for MariaDB. The Oracle scripts create and drop an Oracle **user** wit
 
 ## Feature matrix (reusable for other code bases)
 
+![Oracle features on MariaDB 11.8 and 13.0](charts/features.svg)
+
 Probe IDs refer to [`tools/probe_features.py`](../tools/probe_features.py). Raw output: `results/probes/features_oracle_mode*.md`. **Works** = runs as on Oracle · **Error** = rejected · **Differs** = **runs but returns a different result** (the dangerous kind).
 
 | Feature | 11.8 | 13.0 | Bucket | Workaround | Probe |

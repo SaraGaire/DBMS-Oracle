@@ -1,5 +1,3 @@
-A project for area 18, "Oracle compatibility and incremental migration" for the [MariaDB student database projects, 2026-09](https://mariadb.org/bachelor_hackathon_2026-09/).
-
 # Can Oracle PL/SQL run on MariaDB?
 
 MariaDB's `sql_mode=ORACLE` accepts a large subset of PL/SQL. This repository takes two real Oracle schemas, runs them on MariaDB, and records exactly what worked untouched, what needed a change, and what has no equivalent. Every claim is checked by running code: on MariaDB 11.8 and 13.0, and the same test cases on Oracle Database Free.
@@ -13,17 +11,6 @@ make setup && make mariadb && make check && make check-hr
 That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verification case. Expect `62/62` and `57/57`.
 
 **Versions:** developed against **MariaDB 11.8.9 LTS**, cross-checked on **MariaDB 13.0.2**. Oracle side: **Oracle Database Free 23ai** (`gvenzl/oracle-free:23.26.3-slim`).
-
-## Contents
-
-- [Results at a glance](#results-at-a-glance)
-- [How it works](#how-it-works)
-- [The two schemas (data model)](#the-two-schemas-data-model)
-- [What had to change](#what-had-to-change)
-- [Moving piece by piece](#moving-piece-by-piece)
-- [How to run it](#how-to-run-it)
-- [Folder layout](#folder-layout)
-- [Read more](#read-more)
 
 ## Results at a glance
 
@@ -39,17 +26,13 @@ That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verifi
 | Cases passing on Oracle Database Free | 59 / 59 (3 MariaDB-only skipped) | 57 / 57 |
 | Wrong answers with only `sql_mode=ORACLE` | 7 | 6 |
 
-The charts below are drawn from the saved results by `make charts` ([`tools/make_charts.py`](tools/make_charts.py)); the table above has the same numbers.
-
-![Statements that load on MariaDB 11.8, before and after migration](docs/charts/load.svg)
-
 ![What happened to each schema object](docs/charts/objects.svg)
 
 ![Verification cases that pass on each engine and setting](docs/charts/cases.svg)
 
 ![Silent wrong answers by the setting that fixes them](docs/charts/silent.svg)
 
-![Oracle features on MariaDB 11.8 and 13.0](docs/charts/features.svg)
+The charts are drawn from `results/` by `make charts`.
 
 ## How it works
 
@@ -250,7 +233,7 @@ make check-env        # the whole environment: Oracle load and check, HR install
 make charts           # redraw docs/charts/ from results/
 ```
 
-**Passwords:** `root`, `lms`, `hr` and `oracle` belong to throwaway local test containers and are not used anywhere else. The tools read them from environment variables (`MDB_USER`, `MDB_PASSWORD`, `ORA_USER`, `ORA_PASSWORD`), so a real server is never named in the code.
+The passwords in the compose file are for local test containers only; the tools read them from `MDB_PASSWORD` / `ORA_PASSWORD`.
 
 `make probe` re-runs the 125 feature probes. `make baseline` / `make baseline-hr` show how much of the original Oracle code runs before any migration. `make down` stops everything; the Oracle data volume is kept.
 
@@ -278,7 +261,7 @@ results/   saved outputs the docs cite
 
 ## Team
 
-Sara Gaire and Sadriddin Salokhiddinov (Constructor University, team14).
+Sara Gaire and Sadriddin Salokhiddinov (Constructor University, team14). Made for area 18, "Oracle compatibility and incremental migration", of the [MariaDB student database projects, 2026-09](https://mariadb.org/bachelor_hackathon_2026-09/).
 
 ## License
 
