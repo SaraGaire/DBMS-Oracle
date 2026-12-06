@@ -1025,6 +1025,22 @@
       "error": "1146: Table 'lms.v_overdue_loans' doesn't exist",
       "warnings": [],
       "output": []
+    },
+    {
+      "file": "07_package.sql",
+      "object": "PACKAGE lms_circulation",
+      "ok": false,
+      "error": "1064: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'c_renew_days CONSTANT NUMBER := 14;\n\n  -- Raised by renew_loan for a loan tha...' at line 3",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "07_package.sql",
+      "object": "PACKAGE BODY lms_circulation",
+      "ok": false,
+      "error": "1305: PACKAGE lms.lms_circulation does not exist",
+      "warnings": [],
+      "output": []
     }
   ]
 }

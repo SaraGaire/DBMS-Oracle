@@ -5,7 +5,7 @@
 --   python3 tools/run_objects.py --reset \
 --     corpus/mariadb/lms/00_compat.sql corpus/mariadb/lms/01_drop.sql corpus/mariadb/lms/02_schema.sql \
 --     corpus/mariadb/lms/03_plsql.sql corpus/mariadb/lms/04_data.sql corpus/mariadb/lms/05_views.sql \
---     corpus/mariadb/lms/06_queries.sql
+--     corpus/mariadb/lms/06_queries.sql corpus/mariadb/lms/07_package.sql
 --
 -- Session settings the runner applies (any application connection needs the same):
 --   SET SESSION sql_mode = 'ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL';
