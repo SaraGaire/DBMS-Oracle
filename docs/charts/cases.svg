@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-labelledby="t d">
+<title id="t">Verification cases that pass</title>
+<desc id="d">The same case files on every engine. A failure here is a wrong answer, not an error. MariaDB 11.8, only sql_mode=ORACLE: 55 same answer as Oracle, 7 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (55/62); MariaDB 11.8, recommended settings: 62 same answer as Oracle, 0 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (62/62); MariaDB 13.0, recommended settings: 62 same answer as Oracle, 0 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (62/62); Oracle Database Free: 59 same answer as Oracle, 0 wrong answer, no error, 3 MariaDB-only, skipped on Oracle (59/59); MariaDB 11.8, only sql_mode=ORACLE: 51 same answer as Oracle, 6 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (51/57); MariaDB 11.8, recommended settings: 57 same answer as Oracle, 0 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (57/57); MariaDB 13.0, recommended settings: 57 same answer as Oracle, 0 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (57/57); Oracle Database Free: 57 same answer as Oracle, 0 wrong answer, no error, 0 MariaDB-only, skipped on Oracle (57/57)</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 600; fill: #191919; }
+  .sub, .axis, .legend, .total { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; fill: #191919; }
+  .group { font-size: 12px; font-weight: 600; fill: #191919; letter-spacing: 0.04em; }
+  .in { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .in.dark { fill: #0b0b0b; }
+  .base { stroke: #c2c2c2; stroke-width: 1; }
+  .c1 { fill: #257de0; }
+  .c2 { fill: #f47230; }
+  .c3 { fill: #00b894; }
+  .c4 { fill: #f2a600; }
+  .good { fill: #0aac23; }
+  .warning { fill: #fbb315; }
+  .serious { fill: #f18a59; }
+  .critical { fill: #dc3c3d; }
+  .muted { fill: #c2c2c2; }
+  @media (prefers-color-scheme: dark) {
+    .title, .label, .group { fill: #efefef; }
+    .sub, .axis, .legend, .total { fill: #9c9c9c; }
+    .in.dark { fill: #0b0b0b; }
+    .base { stroke: #474747; }
+    .c1 { fill: #338ced; }
+    .c2 { fill: #e76624; }
+    .c3 { fill: #00a888; }
+    .c4 { fill: #d28e05; }
+    .good { fill: #0aac23; }
+    .warning { fill: #fbb315; }
+    .serious { fill: #f18a59; }
+    .critical { fill: #dc3c3d; }
+    .muted { fill: #474747; }
+  }
+</style>
+<text class="title" x="0" y="28">Verification cases that pass</text>
+<text class="sub" x="0" y="48">The same case files on every engine. A failure here is a wrong answer, not an error</text>
+<rect class="good" x="0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="15" y="72">same answer as Oracle</text>
+<rect class="critical" x="171.5" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="186.5" y="72">wrong answer, no error</text>
+<rect class="muted" x="349.5" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="364.5" y="72">MariaDB-only, skipped on Oracle</text>
+<text class="group" x="0" y="104">LMS</text>
+<text class="label" x="0" y="139">MariaDB 11.8, only sql_mode=ORACLE</text>
+<g class="good"><title>MariaDB 11.8, only sql_mode=ORACLE: 55 same answer as Oracle</title><rect x="250.0" y="124" width="370.6" height="22"/></g>
+<text class="in" x="256.0" y="139">55</text>
+<g class="critical"><title>MariaDB 11.8, only sql_mode=ORACLE: 7 wrong answer, no error</title><path d="M622.6,124 H666.0 A4,4 0 0 1 670.0,128 V142 A4,4 0 0 1 666.0,146 H622.6 Z"/></g>
+<text class="in" x="628.6" y="139">7</text>
+<line class="base" x1="250" y1="121" x2="250" y2="149"/>
+<text class="total" x="678.0" y="139">55/62</text>
+<text class="label" x="0" y="173">MariaDB 11.8, recommended settings</text>
+<g class="good"><title>MariaDB 11.8, recommended settings: 62 same answer as Oracle</title><path d="M250.0,158 H666.0 A4,4 0 0 1 670.0,162 V176 A4,4 0 0 1 666.0,180 H250.0 Z"/></g>
+<text class="in" x="256.0" y="173">62</text>
+<line class="base" x1="250" y1="155" x2="250" y2="183"/>
+<text class="total" x="678.0" y="173">62/62</text>
+<text class="label" x="0" y="207">MariaDB 13.0, recommended settings</text>
+<g class="good"><title>MariaDB 13.0, recommended settings: 62 same answer as Oracle</title><path d="M250.0,192 H666.0 A4,4 0 0 1 670.0,196 V210 A4,4 0 0 1 666.0,214 H250.0 Z"/></g>
+<text class="in" x="256.0" y="207">62</text>
+<line class="base" x1="250" y1="189" x2="250" y2="217"/>
+<text class="total" x="678.0" y="207">62/62</text>
+<text class="label" x="0" y="241">Oracle Database Free</text>
+<g class="good"><title>Oracle Database Free: 59 same answer as Oracle</title><rect x="250.0" y="226" width="397.7" height="22"/></g>
+<text class="in" x="256.0" y="241">59</text>
+<g class="muted"><title>Oracle Database Free: 3 MariaDB-only, skipped on Oracle</title><path d="M649.7,226 H666.0 A4,4 0 0 1 670.0,230 V244 A4,4 0 0 1 666.0,248 H649.7 Z"/></g>
+<text class="in dark" x="655.7" y="241">3</text>
+<line class="base" x1="250" y1="223" x2="250" y2="251"/>
+<text class="total" x="678.0" y="241">59/59</text>
+<text class="group" x="0" y="282">HR</text>
+<text class="label" x="0" y="317">MariaDB 11.8, only sql_mode=ORACLE</text>
+<g class="good"><title>MariaDB 11.8, only sql_mode=ORACLE: 51 same answer as Oracle</title><rect x="250.0" y="302" width="343.5" height="22"/></g>
+<text class="in" x="256.0" y="317">51</text>
+<g class="critical"><title>MariaDB 11.8, only sql_mode=ORACLE: 6 wrong answer, no error</title><path d="M595.5,302 H632.1 A4,4 0 0 1 636.1,306 V320 A4,4 0 0 1 632.1,324 H595.5 Z"/></g>
+<text class="in" x="601.5" y="317">6</text>
+<line class="base" x1="250" y1="299" x2="250" y2="327"/>
+<text class="total" x="644.1" y="317">51/57</text>
+<text class="label" x="0" y="351">MariaDB 11.8, recommended settings</text>
+<g class="good"><title>MariaDB 11.8, recommended settings: 57 same answer as Oracle</title><path d="M250.0,336 H632.1 A4,4 0 0 1 636.1,340 V354 A4,4 0 0 1 632.1,358 H250.0 Z"/></g>
+<text class="in" x="256.0" y="351">57</text>
+<line class="base" x1="250" y1="333" x2="250" y2="361"/>
+<text class="total" x="644.1" y="351">57/57</text>
+<text class="label" x="0" y="385">MariaDB 13.0, recommended settings</text>
+<g class="good"><title>MariaDB 13.0, recommended settings: 57 same answer as Oracle</title><path d="M250.0,370 H632.1 A4,4 0 0 1 636.1,374 V388 A4,4 0 0 1 632.1,392 H250.0 Z"/></g>
+<text class="in" x="256.0" y="385">57</text>
+<line class="base" x1="250" y1="367" x2="250" y2="395"/>
+<text class="total" x="644.1" y="385">57/57</text>
+<text class="label" x="0" y="419">Oracle Database Free</text>
+<g class="good"><title>Oracle Database Free: 57 same answer as Oracle</title><path d="M250.0,404 H632.1 A4,4 0 0 1 636.1,408 V422 A4,4 0 0 1 632.1,426 H250.0 Z"/></g>
+<text class="in" x="256.0" y="419">57</text>
+<line class="base" x1="250" y1="401" x2="250" y2="429"/>
+<text class="total" x="644.1" y="419">57/57</text>
+</svg>

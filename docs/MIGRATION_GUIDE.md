@@ -13,6 +13,47 @@ What happened to each object of `corpus/oracle/lms` and `corpus/oracle/hr` when 
 | `tools/verify_objects.py` + `tests/cases_lms.json`, `tests/cases_hr.json` | 62 LMS + 57 HR object-level cases (inputs, NULLs, `''`, boundaries, every error path). Each case runs on a fresh load. Cases are data, so the harness can reuse them. A cases file names its corpus and load order (`"corpus"`, `"load"`); without them it means LMS. |
 | `results/probes/`, `results/verify/results_*.json` | Saved outputs of the runs the matrix cites. |
 
+## Migrating your own schema
+
+The short version, for someone with their own Oracle code and a MariaDB server.
+
+1. **Set the server up first.** Use [`config/mariadb-oracle.cnf`](../config/mariadb-oracle.cnf): `sql_mode=ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL`, `autocommit=0`, collation `utf8mb4_nopad_bin`. Without it, 13 of our 119 cases give a wrong answer and none of them raises an error ([SILENT_DIFFERENCES.md](SILENT_DIFFERENCES.md)).
+2. **Load the unchanged code once** with `tools/run_objects.py` and keep the result. It tells you which statements fail. Most failures are knock-on errors: fix the first failing table and many others disappear.
+3. **Find the real cause of each failure** in the feature matrix of [COMPATIBILITY_MATRIX.md](COMPATIBILITY_MATRIX.md#feature-matrix-reusable-for-other-code-bases). If the feature is not there, write a probe for it (below).
+4. **Make the smallest change that works** and mark it with `-- MIGRATION: <what> (<why>)`. Put shims for missing built-ins in one file (`00_compat.sql`) instead of editing every call.
+5. **Prove it by running it**: write cases for each object (normal input, NULL, `''`, a boundary, each error) and run them on MariaDB and on Oracle (`make oracle-verify`). Reading the code is not enough: the dangerous differences compile and run.
+
+### Moving in pieces (incremental migration)
+
+You do not have to move everything at once. Routines keep the `sql_mode` they were created with, so Oracle-mode objects can sit in their own database on a server where other code runs in the default mode. An order that worked here:
+
+| Step | What moves | Why in this order |
+|---|---|---|
+| 1 | Server settings and the shim file | Everything after depends on them |
+| 2 | Sequences, tables, indexes | Most of the changes are here (constraints, `ORGANIZATION INDEX`, function-based indexes). A failing table blocks everything that uses it |
+| 3 | Data | On 11.8 use `DATE 'yyyy-mm-dd'` literals; `TO_DATE` is missing there and is a keyword on 13.0 |
+| 4 | Functions and procedures that run unchanged | No risk, and the next steps call them |
+| 5 | Rewritten functions, procedures and triggers, one at a time | Each one gets its cases before the next one moves |
+| 6 | Views | They read from everything above |
+| 7 | Objects with no equivalent | Redesign them in the application, or leave them on Oracle |
+
+After each step, run the cases for what has moved so far. In this project 29 of the 39 LMS objects and 16 of the 32 HR objects moved without any change.
+
+### The pitfalls that cost the most time
+
+| Oracle code | What MariaDB does | Fix |
+|---|---|---|
+| `''` is NULL | `''` is a value | `EMPTY_STRING_IS_NULL` |
+| `'abc' <> 'ABC'`, `'abc' <> 'abc '` | equal under the default collation | `utf8mb4_nopad_bin` |
+| `date1 - date2`, `date + n` count days | they do not count days, and raise no error | `DATEDIFF`, `ADDDATE` |
+| `NUMBER` without precision | becomes `DOUBLE` (binary floating point) | declare `NUMBER(p,s)` for money and other exact values |
+| `TO_CHAR(d, 'DY')` gives `SAT` | gives `Sat` | `UPPER(TO_CHAR(...))` |
+| `CREATE INDEX ... (UPPER(col))` | rejected | index an `INVISIBLE` virtual column |
+| `CONSTRAINT c NOT NULL` inline | rejected | plain `NOT NULL` |
+| `WITH READ ONLY` view | rejected; dropping it leaves the view updatable | `ALGORITHM=TEMPTABLE` |
+| Trigger installed `DISABLED` | no disabled state | do not create it |
+| `RAISE_APPLICATION_ERROR` | missing | a small procedure, same error numbers |
+
 ## Reproduce
 
 ```sh
@@ -49,7 +90,7 @@ For HR (database `hr`): `make baseline-hr`, `make load-hr`, `make verify-hr` (57
 Every rule below keeps `diff -ru corpus/oracle/<name> corpus/mariadb/<name>` an honest record of the migration.
 
 **Migrating a new corpus or file** (done: `lms`, `hr`):
-1. Person 1 puts it in `corpus/oracle/<name>/` unchanged. Copy it to `corpus/mariadb/<name>/` with the same file names.
+1. Put the Oracle code in `corpus/oracle/<name>/` unchanged, and check that it loads in Oracle (`make oracle-load`). Copy it to `corpus/mariadb/<name>/` with the same file names.
 2. Run it through `run_objects.py` with the baseline settings (as `make baseline` does for `lms`) to see what fails as-is. For each failure, find or add a probe that isolates the feature (below) before changing code.
 3. Make the smallest change that works, with a `-- MIGRATION: <what> (<why>)` comment above it. If the same Oracle built-in is used in several places, add a shim to `00_compat.sql` instead of editing each call.
 4. Add cases for the object to `tests/cases_lms.json` (or a new `tests/cases_<name>.json` with `"corpus"` and `"load"` keys): happy path, NULL, `''`, a boundary, and every error it can raise.
@@ -81,4 +122,4 @@ One logical part per commit, prefixed by area, so the history can be pushed and 
 
 ## Oracle side-by-side
 
-`tests/cases_lms.json` and `tests/cases_hr.json` hold inputs and expected results per object. Run them on MariaDB with `make check` / `make check-hr`, and on Oracle with `make oracle-verify` (needs `make up` first). MariaDB-only cases (EXPLAIN plans, the invisible `title_upper` column, `changed_by = root`) are skipped on Oracle and named in the JSON. See "Notes for the team" in the matrix for number normalisation and error-code mapping. `SILENT_DIFFERENCES.md` §1 is the NULL section of this guide.
+`tests/cases_lms.json` and `tests/cases_hr.json` hold inputs and expected results per object. Run them on MariaDB with `make check` / `make check-hr`, and on Oracle with `make oracle-verify` (needs `make up` first). MariaDB-only cases (EXPLAIN plans, the invisible `title_upper` column, `changed_by = root`) are skipped on Oracle and named in the JSON. See "Notes" in the matrix for number normalisation and error-code mapping. `SILENT_DIFFERENCES.md` §1 is the NULL section of this guide.

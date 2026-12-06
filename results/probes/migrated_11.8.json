@@ -450,7 +450,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Computer Science'); -- 1",
+      "object": "INSERT INTO categories (name) VALUES ('Computer Science') /* 1 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -458,7 +458,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Mathematics'); -- 2",
+      "object": "INSERT INTO categories (name) VALUES ('Mathematics') /* 2 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -466,7 +466,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Fiction'); -- 3",
+      "object": "INSERT INTO categories (name) VALUES ('Fiction') /* 3 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -474,7 +474,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('History'); -- 4",
+      "object": "INSERT INTO categories (name) VALUES ('History') /* 4 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -482,7 +482,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Science'); -- 5",
+      "object": "INSERT INTO categories (name) VALUES ('Science') /* 5 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -490,7 +490,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO publishers (name, city) VALUES ('Pearson', 'London'); -- 1",
+      "object": "INSERT INTO publishers (name, city) VALUES ('Pearson', 'London') /* 1 ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -506,7 +506,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO publishers (name, city) VALUES ('Penguin', 'London'); -- 3",
+      "object": "INSERT INTO publishers (name, city) VALUES ('Penguin', 'London') /* 3 ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -538,7 +538,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Henry F. Korth', 'USA'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Henry F. Korth', 'USA') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -546,7 +546,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('S. Sudarshan', 'India'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('S. Sudarshan', 'India') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -554,7 +554,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Ramez Elmasri', 'USA'); -",
+      "object": "INSERT INTO authors (name, country) VALUES ('Ramez Elmasri', 'USA') /*",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -578,7 +578,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('George Orwell', 'UK'); --",
+      "object": "INSERT INTO authors (name, country) VALUES ('George Orwell', 'UK') /* ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -594,7 +594,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Stephen Hawking', 'UK'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Stephen Hawking', 'UK') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -602,7 +602,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Gilbert Strang', 'USA'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Gilbert Strang', 'USA') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -890,7 +890,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-09-20' WHERE loan_id = 1; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-09-20' WHERE loan_id = 1 /* ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -898,7 +898,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-08-07' WHERE loan_id = 5; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-08-07' WHERE loan_id = 5 /* ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -906,7 +906,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-09-26' WHERE loan_id = 6; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-09-26' WHERE loan_id = 6 /* ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -1020,8 +1020,8 @@
       "warnings": [],
       "output": [
         "Database System Concepts 2",
-        "Sapiens 1",
-        "A Brief History of Time 1"
+        "1984 1",
+        "Sapiens 1"
       ]
     },
     {
@@ -1045,7 +1045,9 @@
       "warnings": [],
       "output": [
         "Priya Thapa priya.thapa@example.com",
-        "Sita Gurung sita.gurung@example.com"
+        "Sita Gurung sita.gurung@example.com",
+        "Ravi Kumar ravi.kumar@example.com",
+        "Aarav Sharma aarav.sharma@example.com"
       ]
     },
     {
@@ -1101,12 +1103,12 @@
       "warnings": [],
       "output": [
         "1.0 1.0 1.0 2026-09-15 00:00:00 2026-09-20 00:00:00 RETURNED LATE",
-        "2.0 4.0 1.0 2026-11-03 00:00:00 NULL ON LOAN",
+        "2.0 4.0 1.0 2026-11-03 00:00:00 NULL OVERDUE",
         "3.0 3.0 2.0 2026-10-04 00:00:00 NULL OVERDUE",
-        "4.0 1.0 3.0 2026-10-31 00:00:00 NULL ON LOAN",
+        "4.0 1.0 3.0 2026-10-31 00:00:00 NULL OVERDUE",
         "5.0 5.0 4.0 2026-08-08 00:00:00 2026-08-07 00:00:00 RETURNED",
         "6.0 6.0 5.0 2026-09-24 00:00:00 2026-09-26 00:00:00 RETURNED LATE",
-        "7.0 8.0 3.0 2026-11-09 00:00:00 NULL ON LOAN",
+        "7.0 8.0 3.0 2026-11-09 00:00:00 NULL OVERDUE",
         "8.0 2.0 5.0 2026-10-19 00:00:00 NULL OVERDUE"
       ]
     },
@@ -1159,8 +1161,11 @@
       "error": "",
       "warnings": [],
       "output": [
-        "3.0 Priya Thapa priya.thapa@example.com Introduction to Algorithms 2026-10-04 00:00:00 25 125.0",
-        "8.0 Sita Gurung sita.gurung@example.com Fundamentals of Database Systems 2026-10-19 00:00:00 10 50.0"
+        "3.0 Priya Thapa priya.thapa@example.com Introduction to Algorithms 2026-10-04 00:00:00 63 315.0",
+        "8.0 Sita Gurung sita.gurung@example.com Fundamentals of Database Systems 2026-10-19 00:00:00 48 240.0",
+        "4.0 Ravi Kumar ravi.kumar@example.com Database System Concepts 2026-10-31 00:00:00 36 180.0",
+        "2.0 Aarav Sharma aarav.sharma@example.com 1984 2026-11-03 00:00:00 33 165.0",
+        "7.0 Ravi Kumar ravi.kumar@example.com Learning SQL 2026-11-09 00:00:00 27 135.0"
       ]
     },
     {
@@ -1185,14 +1190,14 @@
       "error": "",
       "warnings": [],
       "output": [
-        "1.0 1.0 INSERT NULL Database System Concepts root 2026-10-29 11:46:52.110378",
-        "2.0 2.0 INSERT NULL Fundamentals of Database Systems root 2026-10-29 11:46:52.110874",
-        "3.0 3.0 INSERT NULL Introduction to Algorithms root 2026-10-29 11:46:52.111221",
-        "4.0 4.0 INSERT NULL 1984 root 2026-10-29 11:46:52.111582",
-        "5.0 5.0 INSERT NULL Sapiens root 2026-10-29 11:46:52.111921",
-        "6.0 6.0 INSERT NULL A Brief History of Time root 2026-10-29 11:46:52.112269",
-        "7.0 7.0 INSERT NULL Introduction to Linear Algebra root 2026-10-29 11:46:52.112638",
-        "8.0 8.0 INSERT NULL Learning SQL root 2026-10-29 11:46:52.112961"
+        "1.0 1.0 INSERT NULL Database System Concepts root 2026-12-06 18:17:39.163476",
+        "2.0 2.0 INSERT NULL Fundamentals of Database Systems root 2026-12-06 18:17:39.165544",
+        "3.0 3.0 INSERT NULL Introduction to Algorithms root 2026-12-06 18:17:39.166128",
+        "4.0 4.0 INSERT NULL 1984 root 2026-12-06 18:17:39.167840",
+        "5.0 5.0 INSERT NULL Sapiens root 2026-12-06 18:17:39.168336",
+        "6.0 6.0 INSERT NULL A Brief History of Time root 2026-12-06 18:17:39.168744",
+        "7.0 7.0 INSERT NULL Introduction to Linear Algebra root 2026-12-06 18:17:39.169151",
+        "8.0 8.0 INSERT NULL Learning SQL root 2026-12-06 18:17:39.169584"
       ]
     },
     {
@@ -1232,7 +1237,7 @@
       "error": "",
       "warnings": [],
       "output": [
-        "Priya now owes: 125"
+        "Priya now owes: 315"
       ]
     },
     {
@@ -1262,7 +1267,10 @@
       "error": "",
       "warnings": [],
       "output": [
-        "To: sita.gurung@example.com | Dear Sita Gurung, \"Fundamentals of Database Systems\" is 10 day(s) overdue. Fine so far: 50"
+        "To: sita.gurung@example.com | Dear Sita Gurung, \"Fundamentals of Database Systems\" is 48 day(s) overdue. Fine so far: 240",
+        "To: ravi.kumar@example.com | Dear Ravi Kumar, \"Database System Concepts\" is 36 day(s) overdue. Fine so far: 180",
+        "To: aarav.sharma@example.com | Dear Aarav Sharma, \"1984\" is 33 day(s) overdue. Fine so far: 165",
+        "To: ravi.kumar@example.com | Dear Ravi Kumar, \"Learning SQL\" is 27 day(s) overdue. Fine so far: 135"
       ]
     }
   ]

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="t d">
+<title id="t">Statements that load on MariaDB 11.8</title>
+<desc id="d">Before: the Oracle files as they are, plain sql_mode=ORACLE. After: corpus/mariadb/. Oracle code, unchanged: 75 runs, 48 error (75 of 123); Migrated code: 141 runs, 0 error (141 of 141); Oracle code, unchanged: 7 runs, 88 error (7 of 95); Migrated code: 54 runs, 0 error (54 of 54)</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 600; fill: #191919; }
+  .sub, .axis, .legend, .total { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; fill: #191919; }
+  .group { font-size: 12px; font-weight: 600; fill: #191919; letter-spacing: 0.04em; }
+  .in { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .in.dark { fill: #0b0b0b; }
+  .base { stroke: #c2c2c2; stroke-width: 1; }
+  .c1 { fill: #257de0; }
+  .c2 { fill: #f47230; }
+  .c3 { fill: #00b894; }
+  .c4 { fill: #f2a600; }
+  .good { fill: #0aac23; }
+  .warning { fill: #fbb315; }
+  .serious { fill: #f18a59; }
+  .critical { fill: #dc3c3d; }
+  .muted { fill: #c2c2c2; }
+  @media (prefers-color-scheme: dark) {
+    .title, .label, .group { fill: #efefef; }
+    .sub, .axis, .legend, .total { fill: #9c9c9c; }
+    .in.dark { fill: #0b0b0b; }
+    .base { stroke: #474747; }
+    .c1 { fill: #338ced; }
+    .c2 { fill: #e76624; }
+    .c3 { fill: #00a888; }
+    .c4 { fill: #d28e05; }
+    .good { fill: #0aac23; }
+    .warning { fill: #fbb315; }
+    .serious { fill: #f18a59; }
+    .critical { fill: #dc3c3d; }
+    .muted { fill: #474747; }
+  }
+</style>
+<text class="title" x="0" y="28">Statements that load on MariaDB 11.8</text>
+<text class="sub" x="0" y="48">Before: the Oracle files as they are, plain sql_mode=ORACLE. After: corpus/mariadb/</text>
+<rect class="good" x="0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="15" y="72">runs</text>
+<rect class="critical" x="61.0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="76.0" y="72">error</text>
+<text class="group" x="0" y="104">LMS</text>
+<text class="label" x="0" y="139">Oracle code, unchanged</text>
+<g class="good"><title>Oracle code, unchanged: 75 runs</title><rect x="250.0" y="124" width="221.4" height="22"/></g>
+<text class="in" x="256.0" y="139">75</text>
+<g class="critical"><title>Oracle code, unchanged: 48 error</title><path d="M473.4,124 H612.4 A4,4 0 0 1 616.4,128 V142 A4,4 0 0 1 612.4,146 H473.4 Z"/></g>
+<text class="in" x="479.4" y="139">48</text>
+<line class="base" x1="250" y1="121" x2="250" y2="149"/>
+<text class="total" x="624.4" y="139">75 of 123</text>
+<text class="label" x="0" y="173">Migrated code</text>
+<g class="good"><title>Migrated code: 141 runs</title><path d="M250.0,158 H666.0 A4,4 0 0 1 670.0,162 V176 A4,4 0 0 1 666.0,180 H250.0 Z"/></g>
+<text class="in" x="256.0" y="173">141</text>
+<line class="base" x1="250" y1="155" x2="250" y2="183"/>
+<text class="total" x="678.0" y="173">141 of 141</text>
+<text class="group" x="0" y="214">HR</text>
+<text class="label" x="0" y="249">Oracle code, unchanged</text>
+<g class="good"><title>Oracle code, unchanged: 7 runs</title><rect x="250.0" y="234" width="18.9" height="22"/></g>
+<text class="in" x="256.0" y="249">7</text>
+<g class="critical"><title>Oracle code, unchanged: 88 error</title><path d="M270.9,234 H529.0 A4,4 0 0 1 533.0,238 V252 A4,4 0 0 1 529.0,256 H270.9 Z"/></g>
+<text class="in" x="276.9" y="249">88</text>
+<line class="base" x1="250" y1="231" x2="250" y2="259"/>
+<text class="total" x="541.0" y="249">7 of 95</text>
+<text class="label" x="0" y="283">Migrated code</text>
+<g class="good"><title>Migrated code: 54 runs</title><path d="M250.0,268 H406.9 A4,4 0 0 1 410.9,272 V286 A4,4 0 0 1 406.9,290 H250.0 Z"/></g>
+<text class="in" x="256.0" y="283">54</text>
+<line class="base" x1="250" y1="265" x2="250" y2="293"/>
+<text class="total" x="418.9" y="283">54 of 54</text>
+<text class="sub" x="0" y="316">Most errors before migration are knock-on errors of one cause each: the LOANS table (LMS), named inline NOT NULL (HR).</text>
+</svg>
