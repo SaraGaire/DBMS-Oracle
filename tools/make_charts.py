@@ -140,25 +140,6 @@ def ok_count(rows):
     return sum(1 for r in rows if r.get("ok") and not r.get("skipped"))
 
 
-# ---------- 1. Before and after: statements that load ----------
-def chart_load():
-    groups = []
-    for gname, base, mig in [("LMS", "results/probes/baseline_unchanged.json", "results/probes/migrated_11.8.json"),
-                             ("HR", "results/probes/baseline_hr_unchanged.json", "results/probes/migrated_hr_11.8.json")]:
-        rows = []
-        for label, path in [("Oracle code, unchanged", base), ("Migrated code", mig)]:
-            r = results(path)
-            good = ok_count(r)
-            rows.append((label, [("ok", good), ("fail", len(r) - good)], f"{good} of {len(r)}"))
-        groups.append((gname, rows))
-    chart("load.svg", "Statements that load on MariaDB 11.8",
-          "Before: the Oracle files as they are, plain sql_mode=ORACLE. After: corpus/mariadb/",
-          [("ok", "good", "runs"), ("fail", "critical", "error")], groups,
-          max(len(results(p)) for p in ["results/probes/migrated_11.8.json", "results/probes/baseline_unchanged.json",
-                                         "results/probes/baseline_hr_unchanged.json", "results/probes/migrated_hr_11.8.json"]),
-          note="Most errors before migration are knock-on errors of one cause each: the LOANS table (LMS), named inline NOT NULL (HR).")
-
-
 # ---------- 2. What happened to each schema object ----------
 def matrix_buckets():
     """Counts from the headline tables of docs/COMPATIBILITY_MATRIX.md."""
@@ -277,7 +258,6 @@ def chart_features():
 
 
 if __name__ == "__main__":
-    chart_load()
     chart_objects()
     chart_cases()
     chart_silent()
