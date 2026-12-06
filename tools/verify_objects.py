@@ -27,7 +27,8 @@ from run_objects import RECOMMENDED_COLLATION, RECOMMENDED_MODE, connect, create
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # Defaults for a cases file without "corpus" / "load" keys (tests/cases_lms.json).
 DEFAULT_CORPUS = "lms"
-DEFAULT_LOAD = ["00_compat.sql", "01_drop.sql", "02_schema.sql", "03_plsql.sql", "04_data.sql", "05_views.sql"]
+DEFAULT_LOAD = ["00_compat.sql", "01_drop.sql", "02_schema.sql", "03_plsql.sql", "04_data.sql", "05_views.sql",
+                "07_package.sql"]
 
 
 def norm(v):

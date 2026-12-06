@@ -374,6 +374,144 @@
       "case": "division by zero is an error (Oracle ORA-01476)",
       "ok": true,
       "detail": "error 1365: Division by 0"
+    },
+    {
+      "object": "lms_circulation",
+      "case": "member_label: student",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "member_label: faculty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "member_label: suspended public member (two DECODEs)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "member_label: unknown member is NULL (NO_DATA_FOUND handled)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "member_label: NULL member is NULL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "open_loan_count: member with two open loans",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "open_loan_count: returned loans are not counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "open_loan_count: unknown member",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "top_borrower: tie at 2 loans goes to the lowest member_id (ROWNUM over ORDER BY)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "top_borrower: a third loan makes member 3 the top borrower",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "overdue_list: open loans past due, in order (package cursor)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "overdue_list: a returned loan drops out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: one argument renews by 14 days (overload / DEFAULT)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: explicit number of days",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: overdue loan -> -20102",
+      "ok": true,
+      "detail": "error 20102: ORA-20102: Overdue loans cannot be renewed."
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: returned loan -> -20101",
+      "ok": true,
+      "detail": "error 20101: ORA-20101: Loan already returned."
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: unknown loan -> -20103",
+      "ok": true,
+      "detail": "error 20103: ORA-20103: Loan not found."
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: zero days -> -20104",
+      "ok": true,
+      "detail": "error 20104: ORA-20104: Renewal period must be positive."
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: NULL days -> -20104",
+      "ok": true,
+      "detail": "error 20104: ORA-20104: Renewal period must be positive."
+    },
+    {
+      "object": "lms_circulation",
+      "case": "renew_loan: SQLERRM seen by a PL/SQL caller",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "package state: starts at 0 in a new session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "package state: counts renewals across calls in one session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "object": "lms_circulation",
+      "case": "package state: a rejected renewal is not counted and changes nothing",
+      "ok": true,
+      "detail": ""
     }
   ]
 }
