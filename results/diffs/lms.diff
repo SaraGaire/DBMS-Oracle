@@ -300,10 +300,107 @@ diff -ru corpus/oracle/lms/06_queries.sql corpus/mariadb/lms/06_queries.sql
    DBMS_OUTPUT.PUT_LINE('Issued, loan id = ' || v_loan_id);
  END;
  /
+diff -ru corpus/oracle/lms/07_package.sql corpus/mariadb/lms/07_package.sql
+--- corpus/oracle/lms/07_package.sql
++++ corpus/mariadb/lms/07_package.sql
+@@ -1,5 +1,5 @@
+ -- =============================================================
+--- Library Management System - Oracle
++-- Library Management System - MariaDB 11.8 (sql_mode=ORACLE)
+ -- 07_package.sql : package LMS_CIRCULATION (desk operations)
+ -- Groups what the circulation desk needs in one package:
+ --   * member_label        : how a member is shown at the desk
+@@ -12,20 +12,19 @@
+ -- =============================================================
+ 
+ CREATE OR REPLACE PACKAGE lms_circulation AS
+-  -- Default renewal period in days.
+-  c_renew_days CONSTANT NUMBER := 14;
++  -- MIGRATION: a package spec may only declare routines (K1-K3). The public
++  -- constant c_renew_days is now the default of renew_loan's p_days, and the
++  -- public exception e_not_renewable is gone: callers test the error number
++  -- (SQLCODE 20102, see 00_compat.sql) instead of WHEN lms_circulation.e_not_renewable.
+ 
+-  -- Raised by renew_loan for a loan that is overdue.
+-  e_not_renewable EXCEPTION;
+-  PRAGMA EXCEPTION_INIT(e_not_renewable, -20102);
+-
+   FUNCTION member_label (p_member_id IN members.member_id%TYPE) RETURN VARCHAR2;
+   FUNCTION open_loan_count (p_member_id IN members.member_id%TYPE) RETURN NUMBER;
+   FUNCTION top_borrower RETURN NUMBER;
+   FUNCTION overdue_list RETURN VARCHAR2;
+ 
+-  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE);
+-  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE, p_days IN NUMBER);
++  -- MIGRATION: no overloading in packages (K4). One procedure with a DEFAULT
++  -- replaces both; calls with one or two arguments stay the same.
++  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE, p_days IN NUMBER DEFAULT 14);
+ 
+   FUNCTION renewals_this_session RETURN NUMBER;
+ END lms_circulation;
+@@ -36,13 +35,6 @@
+   -- Package state: kept for the whole session.
+   g_renewals NUMBER := 0;
+ 
+-  CURSOR c_overdue IS
+-    SELECT loan_id
+-      FROM loans
+-     WHERE return_date IS NULL
+-       AND due_date < TRUNC(SYSDATE)
+-     ORDER BY loan_id;
+-
+   -- Private: not in the spec, so only this body can call it.
+   FUNCTION is_overdue (p_loan IN loans%ROWTYPE) RETURN BOOLEAN IS
+   BEGIN
+@@ -88,6 +80,13 @@
+   END top_borrower;
+ 
+   FUNCTION overdue_list RETURN VARCHAR2 IS
++    -- MIGRATION: no cursors at package level (K6); declared where it is used.
++    CURSOR c_overdue IS
++      SELECT loan_id
++        FROM loans
++       WHERE return_date IS NULL
++         AND due_date < TRUNC(SYSDATE)
++       ORDER BY loan_id;
+     v_list VARCHAR2(4000);
+   BEGIN
+     FOR r IN c_overdue LOOP
+@@ -96,7 +95,7 @@
+     RETURN v_list;
+   END overdue_list;
+ 
+-  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE, p_days IN NUMBER) IS
++  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE, p_days IN NUMBER DEFAULT 14) IS
+     v_loan loans%ROWTYPE;
+   BEGIN
+     SELECT * INTO v_loan FROM loans WHERE loan_id = p_loan_id;
+@@ -111,19 +110,15 @@
+       RAISE_APPLICATION_ERROR(-20104, 'Renewal period must be positive.');
+     END IF;
+ 
++    -- MIGRATION: DATE + n does not add days (F3b); ADDDATE does.
+     UPDATE loans
+-       SET due_date = due_date + p_days
++       SET due_date = ADDDATE(due_date, p_days)
+      WHERE loan_id = p_loan_id;
+ 
+     g_renewals := g_renewals + 1;
+   EXCEPTION
+     WHEN NO_DATA_FOUND THEN
+       RAISE_APPLICATION_ERROR(-20103, 'Loan not found.');
+-  END renew_loan;
+-
+-  PROCEDURE renew_loan (p_loan_id IN loans.loan_id%TYPE) IS
+-  BEGIN
+-    renew_loan(p_loan_id, c_renew_days);
+   END renew_loan;
+ 
+   FUNCTION renewals_this_session RETURN NUMBER IS
 diff -ru corpus/oracle/lms/run_all.sql corpus/mariadb/lms/run_all.sql
 --- corpus/oracle/lms/run_all.sql
 +++ corpus/mariadb/lms/run_all.sql
-@@ -1,12 +1,14 @@
+@@ -1,13 +1,14 @@
 --- Run from SQL*Plus / SQLcl in this folder:   @run_all.sql
 --- In SQL Developer: open this file and press F5 (Run Script).
 -SET ECHO ON
@@ -316,6 +413,7 @@ diff -ru corpus/oracle/lms/run_all.sql corpus/mariadb/lms/run_all.sql
 -@@04_data.sql
 -@@05_views.sql
 -@@06_queries.sql
+-@@07_package.sql
 +-- MariaDB has no SQL*Plus. The files keep Oracle's '/' terminators so they
 +-- diff cleanly against corpus/oracle/lms, and are loaded with the statement runner,
 +-- which opens one session with the session settings below:
@@ -323,7 +421,7 @@ diff -ru corpus/oracle/lms/run_all.sql corpus/mariadb/lms/run_all.sql
 +--   python3 tools/run_objects.py --reset \
 +--     corpus/mariadb/lms/00_compat.sql corpus/mariadb/lms/01_drop.sql corpus/mariadb/lms/02_schema.sql \
 +--     corpus/mariadb/lms/03_plsql.sql corpus/mariadb/lms/04_data.sql corpus/mariadb/lms/05_views.sql \
-+--     corpus/mariadb/lms/06_queries.sql
++--     corpus/mariadb/lms/06_queries.sql corpus/mariadb/lms/07_package.sql
 +--
 +-- Session settings the runner applies (any application connection needs the same):
 +--   SET SESSION sql_mode = 'ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL';

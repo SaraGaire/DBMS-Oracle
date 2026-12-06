@@ -188,7 +188,7 @@ def chart_cases():
           "The same case files on every engine. A failure here is a wrong answer, not an error",
           [("pass", "good", "same answer as Oracle"), ("wrong", "critical", "wrong answer, no error"),
            ("skip", "muted", "MariaDB-only, skipped on Oracle")],
-          groups, 62)
+          groups, max(len(results(f"results/verify/{p}recommended_11.8.json")) for p in ("results_", "results_hr_")))
 
 
 # ---------- 4. Which setting fixes each silent wrong answer ----------

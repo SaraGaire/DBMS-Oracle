@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="198" viewBox="0 0 760 198" role="img" aria-labelledby="t d">
 <title id="t">Oracle features under sql_mode=ORACLE</title>
-<desc id="d">One row per feature in the compatibility matrix, each backed by a probe. MariaDB 11.8: 14 works as on Oracle, 0 works, with limits, 9 runs, different result, 34 rejected (57 features); MariaDB 13.0: 18 works as on Oracle, 3 works, with limits, 9 runs, different result, 27 rejected (57 features)</desc>
+<desc id="d">One row per feature in the compatibility matrix, each backed by a probe. MariaDB 11.8: 16 works as on Oracle, 0 works, with limits, 9 runs, different result, 37 rejected (62 features); MariaDB 13.0: 20 works as on Oracle, 3 works, with limits, 9 runs, different result, 30 rejected (62 features)</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .title { font-size: 16px; font-weight: 600; fill: #191919; }
@@ -46,24 +46,24 @@
 <rect class="serious" x="482.0" y="62" width="10" height="10" rx="2"/>
 <text class="legend" x="497.0" y="72">rejected</text>
 <text class="label" x="0" y="117">MariaDB 11.8</text>
-<g class="good"><title>MariaDB 11.8: 14 works as on Oracle</title><rect x="250.0" y="102" width="101.2" height="22"/></g>
-<text class="in" x="256.0" y="117">14</text>
-<g class="critical"><title>MariaDB 11.8: 9 runs, different result</title><rect x="353.2" y="102" width="64.3" height="22"/></g>
-<text class="in" x="359.2" y="117">9</text>
-<g class="serious"><title>MariaDB 11.8: 34 rejected</title><path d="M419.5,102 H666.0 A4,4 0 0 1 670.0,106 V120 A4,4 0 0 1 666.0,124 H419.5 Z"/></g>
-<text class="in" x="425.5" y="117">34</text>
+<g class="good"><title>MariaDB 11.8: 16 works as on Oracle</title><rect x="250.0" y="102" width="106.4" height="22"/></g>
+<text class="in" x="256.0" y="117">16</text>
+<g class="critical"><title>MariaDB 11.8: 9 runs, different result</title><rect x="358.4" y="102" width="59.0" height="22"/></g>
+<text class="in" x="364.4" y="117">9</text>
+<g class="serious"><title>MariaDB 11.8: 37 rejected</title><path d="M419.4,102 H666.0 A4,4 0 0 1 670.0,106 V120 A4,4 0 0 1 666.0,124 H419.4 Z"/></g>
+<text class="in" x="425.4" y="117">37</text>
 <line class="base" x1="250" y1="99" x2="250" y2="127"/>
-<text class="total" x="678.0" y="117">57 features</text>
+<text class="total" x="678.0" y="117">62 features</text>
 <text class="label" x="0" y="151">MariaDB 13.0</text>
-<g class="good"><title>MariaDB 13.0: 18 works as on Oracle</title><rect x="250.0" y="136" width="130.6" height="22"/></g>
-<text class="in" x="256.0" y="151">18</text>
-<g class="warning"><title>MariaDB 13.0: 3 works, with limits</title><rect x="382.6" y="136" width="20.1" height="22"/></g>
-<text class="in dark" x="388.6" y="151">3</text>
-<g class="critical"><title>MariaDB 13.0: 9 runs, different result</title><rect x="404.7" y="136" width="64.3" height="22"/></g>
-<text class="in" x="410.7" y="151">9</text>
-<g class="serious"><title>MariaDB 13.0: 27 rejected</title><path d="M471.1,136 H666.0 A4,4 0 0 1 670.0,140 V154 A4,4 0 0 1 666.0,158 H471.1 Z"/></g>
-<text class="in" x="477.1" y="151">27</text>
+<g class="good"><title>MariaDB 13.0: 20 works as on Oracle</title><rect x="250.0" y="136" width="133.5" height="22"/></g>
+<text class="in" x="256.0" y="151">20</text>
+<g class="warning"><title>MariaDB 13.0: 3 works, with limits</title><rect x="385.5" y="136" width="18.3" height="22"/></g>
+<text class="in dark" x="391.5" y="151">3</text>
+<g class="critical"><title>MariaDB 13.0: 9 runs, different result</title><rect x="405.8" y="136" width="59.0" height="22"/></g>
+<text class="in" x="411.8" y="151">9</text>
+<g class="serious"><title>MariaDB 13.0: 30 rejected</title><path d="M466.8,136 H666.0 A4,4 0 0 1 670.0,140 V154 A4,4 0 0 1 666.0,158 H466.8 Z"/></g>
+<text class="in" x="472.8" y="151">30</text>
 <line class="base" x1="250" y1="133" x2="250" y2="161"/>
-<text class="total" x="678.0" y="151">57 features</text>
+<text class="total" x="678.0" y="151">62 features</text>
 <text class="sub" x="0" y="184">13.0 adds TRUNC(date), TO_DATE, (+) joins and multi-event triggers. The silent differences stay the same.</text>
 </svg>

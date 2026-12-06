@@ -55,7 +55,7 @@ SKIP = {
         "expects changed_by=root (MariaDB); on Oracle the connected user is LMS",
 }
 
-LMS_LOAD = ["01_drop.sql", "02_schema.sql", "03_plsql.sql", "04_data.sql", "05_views.sql"]
+LMS_LOAD = ["01_drop.sql", "02_schema.sql", "03_plsql.sql", "04_data.sql", "05_views.sql", "07_package.sql"]
 HR_LOAD = ["hr_create.sql", "hr_populate.sql", "hr_code.sql"]
 
 # Drop everything owned by HR so create/populate/code can re-run between cases.

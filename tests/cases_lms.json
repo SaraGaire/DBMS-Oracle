@@ -1,12 +1,12 @@
 {
   "_doc": [
     "Object-level verification cases for the migrated corpus (corpus/mariadb/lms).",
-    "Each case runs on a freshly loaded database (00_compat .. 05_views).",
+    "Each case runs on a freshly loaded database (00_compat .. 05_views, then 07_package).",
     "'steps' run in order; 'expect' is compared with the rows of the LAST step.",
     "'expect_error' / 'expect_message' must be raised by some step (Oracle: ORA-<n>; MariaDB: error <n>).",
     "'expect_contains' passes if the text appears anywhere in the last step's rows.",
     "Tokens: {TODAY}, {TODAY+n}, {DAYS_SINCE:yyyy-mm-dd}, {FINE_SINCE:yyyy-mm-dd} (= days * 5), resolved from the server's CURRENT_DATE.",
-    "Expected values are what Oracle returns for the same input (business rules in corpus/oracle/lms/03_plsql.sql)."
+    "Expected values are what Oracle returns for the same input (business rules in corpus/oracle/lms/03_plsql.sql and 07_package.sql)."
   ],
   "cases": [
     {"object": "fn_calc_fine", "case": "returned on due date", "steps": ["SELECT fn_calc_fine(DATE '2026-09-15', DATE '2026-09-15') FROM DUAL"], "expect": [["0"]]},
@@ -79,6 +79,29 @@
     {"object": "members", "case": "empty phone is stored as NULL", "steps": ["INSERT INTO members (first_name, last_name, email, phone, member_type) VALUES ('A', 'B', 'x2@example.com', '', 'PUBLIC')", "SELECT COUNT(*) FROM members WHERE email = 'x2@example.com' AND phone IS NULL"], "expect": [["1"]]},
     {"object": "members", "case": "lowercase member_type violates CHECK (Oracle ORA-02290)", "steps": ["INSERT INTO members (first_name, last_name, email, member_type) VALUES ('A', 'B', 'x3@example.com', 'student')"], "expect_error": 4025},
     {"object": "members", "case": "emails differing only in case are distinct", "steps": ["INSERT INTO members (first_name, last_name, email, member_type) VALUES ('A', 'B', 'AARAV.SHARMA@example.com', 'PUBLIC')", "SELECT COUNT(*) FROM members WHERE email LIKE '%sharma%' OR email LIKE '%SHARMA%'"], "expect": [["2"]]},
-    {"object": "fines", "case": "division by zero is an error (Oracle ORA-01476)", "steps": ["UPDATE fines SET amount = amount / 0 WHERE fine_id = 1"], "expect_error": 1365}
+    {"object": "fines", "case": "division by zero is an error (Oracle ORA-01476)", "steps": ["UPDATE fines SET amount = amount / 0 WHERE fine_id = 1"], "expect_error": 1365},
+    {"object": "lms_circulation", "case": "member_label: student", "steps": ["SELECT lms_circulation.member_label(1) FROM DUAL"], "expect": [["Student"]]},
+    {"object": "lms_circulation", "case": "member_label: faculty", "steps": ["SELECT lms_circulation.member_label(3) FROM DUAL"], "expect": [["Faculty"]]},
+    {"object": "lms_circulation", "case": "member_label: suspended public member (two DECODEs)", "steps": ["SELECT lms_circulation.member_label(6) FROM DUAL"], "expect": [["Public (suspended)"]]},
+    {"object": "lms_circulation", "case": "member_label: unknown member is NULL (NO_DATA_FOUND handled)", "steps": ["SELECT lms_circulation.member_label(999) FROM DUAL"], "expect": [["NULL"]]},
+    {"object": "lms_circulation", "case": "member_label: NULL member is NULL", "steps": ["SELECT lms_circulation.member_label(NULL) FROM DUAL"], "expect": [["NULL"]]},
+    {"object": "lms_circulation", "case": "open_loan_count: member with two open loans", "steps": ["SELECT lms_circulation.open_loan_count(3) FROM DUAL"], "expect": [["2"]]},
+    {"object": "lms_circulation", "case": "open_loan_count: returned loans are not counted", "steps": ["SELECT lms_circulation.open_loan_count(5) FROM DUAL"], "expect": [["1"]]},
+    {"object": "lms_circulation", "case": "open_loan_count: unknown member", "steps": ["SELECT lms_circulation.open_loan_count(999) FROM DUAL"], "expect": [["0"]]},
+    {"object": "lms_circulation", "case": "top_borrower: tie at 2 loans goes to the lowest member_id (ROWNUM over ORDER BY)", "steps": ["SELECT lms_circulation.top_borrower() FROM DUAL"], "expect": [["1"]]},
+    {"object": "lms_circulation", "case": "top_borrower: a third loan makes member 3 the top borrower", "steps": ["DECLARE v NUMBER; BEGIN issue_book(5, 3, 1, v); END;", "SELECT lms_circulation.top_borrower() FROM DUAL"], "expect": [["3"]]},
+    {"object": "lms_circulation", "case": "overdue_list: open loans past due, in order (package cursor)", "steps": ["SELECT lms_circulation.overdue_list() FROM DUAL"], "expect": [["2, 3, 4, 7, 8"]]},
+    {"object": "lms_circulation", "case": "overdue_list: a returned loan drops out", "steps": ["BEGIN return_book(8); END;", "SELECT lms_circulation.overdue_list() FROM DUAL"], "expect": [["2, 3, 4, 7"]]},
+    {"object": "lms_circulation", "case": "renew_loan: one argument renews by 14 days (overload / DEFAULT)", "steps": ["DECLARE v NUMBER; BEGIN issue_book(7, 4, 1, v); END;", "BEGIN lms_circulation.renew_loan(9); END;", "SELECT due_date FROM loans WHERE loan_id = 9"], "expect": [["{TODAY+21}"]]},
+    {"object": "lms_circulation", "case": "renew_loan: explicit number of days", "steps": ["DECLARE v NUMBER; BEGIN issue_book(7, 4, 1, v); END;", "BEGIN lms_circulation.renew_loan(9, 3); END;", "SELECT due_date FROM loans WHERE loan_id = 9"], "expect": [["{TODAY+10}"]]},
+    {"object": "lms_circulation", "case": "renew_loan: overdue loan -> -20102", "steps": ["BEGIN lms_circulation.renew_loan(8); END;"], "expect_error": 20102, "expect_message": "ORA-20102: Overdue loans cannot be renewed."},
+    {"object": "lms_circulation", "case": "renew_loan: returned loan -> -20101", "steps": ["BEGIN lms_circulation.renew_loan(1); END;"], "expect_error": 20101, "expect_message": "ORA-20101: Loan already returned."},
+    {"object": "lms_circulation", "case": "renew_loan: unknown loan -> -20103", "steps": ["BEGIN lms_circulation.renew_loan(999); END;"], "expect_error": 20103, "expect_message": "ORA-20103: Loan not found."},
+    {"object": "lms_circulation", "case": "renew_loan: zero days -> -20104", "steps": ["DECLARE v NUMBER; BEGIN issue_book(7, 4, 1, v); END;", "BEGIN lms_circulation.renew_loan(9, 0); END;"], "expect_error": 20104, "expect_message": "ORA-20104: Renewal period must be positive."},
+    {"object": "lms_circulation", "case": "renew_loan: NULL days -> -20104", "steps": ["DECLARE v NUMBER; BEGIN issue_book(7, 4, 1, v); END;", "BEGIN lms_circulation.renew_loan(9, NULL); END;"], "expect_error": 20104},
+    {"object": "lms_circulation", "case": "renew_loan: SQLERRM seen by a PL/SQL caller", "steps": ["BEGIN lms_circulation.renew_loan(8); EXCEPTION WHEN OTHERS THEN SELECT SQLERRM FROM DUAL; END;"], "expect": [["ORA-20102: Overdue loans cannot be renewed."]]},
+    {"object": "lms_circulation", "case": "package state: starts at 0 in a new session", "steps": ["SELECT lms_circulation.renewals_this_session() FROM DUAL"], "expect": [["0"]]},
+    {"object": "lms_circulation", "case": "package state: counts renewals across calls in one session", "steps": ["DECLARE v NUMBER; BEGIN issue_book(7, 4, 1, v); END;", "BEGIN lms_circulation.renew_loan(9); END;", "BEGIN lms_circulation.renew_loan(9, 3); END;", "SELECT lms_circulation.renewals_this_session() FROM DUAL"], "expect": [["2"]]},
+    {"object": "lms_circulation", "case": "package state: a rejected renewal is not counted and changes nothing", "steps": ["BEGIN lms_circulation.renew_loan(8); EXCEPTION WHEN OTHERS THEN NULL; END;", "SELECT lms_circulation.renewals_this_session(), due_date FROM loans WHERE loan_id = 8"], "expect": [["0", "2026-10-19"]]}
   ]
 }

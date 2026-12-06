@@ -2,13 +2,13 @@
 
 MariaDB's `sql_mode=ORACLE` accepts a large subset of PL/SQL. This repository takes two real Oracle schemas, runs them on MariaDB, and records exactly what worked untouched, what needed a change, and what has no equivalent. Every claim is checked by running code: on MariaDB 11.8 and 13.0, and the same test cases on Oracle Database Free.
 
-**The finding that matters most:** with only `sql_mode=ORACLE` switched on, **7 of 62 LMS cases and 6 of 57 HR cases return a wrong answer with no error**. An empty string is not treated as NULL, `'student'` and `'STUDENT'` compare equal, and a number that is too large is silently cut down. Four server settings in [`config/mariadb-oracle.cnf`](config/mariadb-oracle.cnf) fix all of them. Date arithmetic that does not count days can only be fixed in the code.
+**The finding that matters most:** with only `sql_mode=ORACLE` switched on, **7 of 85 LMS cases and 6 of 57 HR cases return a wrong answer with no error**. An empty string is not treated as NULL, `'student'` and `'STUDENT'` compare equal, and a number that is too large is silently cut down. Four server settings in [`config/mariadb-oracle.cnf`](config/mariadb-oracle.cnf) fix all of them. Date arithmetic that does not count days can only be fixed in the code.
 
 ```sh
 make setup && make mariadb && make check && make check-hr
 ```
 
-That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verification case. Expect `62/62` and `57/57`.
+That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verification case. Expect `85/85` and `57/57`.
 
 **Versions:** developed against **MariaDB 11.8.9 LTS**, cross-checked on **MariaDB 13.0.2**. Oracle side: **Oracle Database Free 23ai** (`gvenzl/oracle-free:23.26.3-slim`).
 
@@ -16,14 +16,14 @@ That loads the migrated schemas into MariaDB 11.8 and 13.0 and runs every verifi
 
 | | LMS | HR |
 |---|---|---|
-| Schema objects | 39 | 32 |
+| Schema objects | 40 | 32 |
 | Run on MariaDB without any change | 29 | 16 |
-| Needed a change | 10 | 15 |
+| Needed a change | 11 | 15 |
 | No MariaDB equivalent | 0 | 1 |
-| Statements that load, unchanged Oracle code | 75 of 123 | 7 of 95 |
-| Statements that load, migrated code | 141 of 141 | 54 of 54 |
-| Cases passing (MariaDB 11.8 and 13.0) | 62 / 62 | 57 / 57 |
-| Cases passing on Oracle Database Free | 59 / 59 (3 MariaDB-only skipped) | 57 / 57 |
+| Statements that load, unchanged Oracle code | 75 of 125 | 7 of 95 |
+| Statements that load, migrated code | 143 of 143 | 54 of 54 |
+| Cases passing (MariaDB 11.8 and 13.0) | 85 / 85 | 57 / 57 |
+| Cases passing on Oracle Database Free | 82 / 82 (3 MariaDB-only skipped) | 57 / 57 |
 | Wrong answers with only `sql_mode=ORACLE` | 7 | 6 |
 
 ![What happened to each schema object](docs/charts/objects.svg)
@@ -49,10 +49,10 @@ flowchart TD
     end
 
     subgraph MDB ["MariaDB 11.8 and 13.0"]
-        B["1. make baseline<br/>unchanged code, plain sql_mode=ORACLE"] --> P["2. make probe<br/>125 one-feature probes"]
+        B["1. make baseline<br/>unchanged code, plain sql_mode=ORACLE"] --> P["2. make probe<br/>132 one-feature probes"]
         P --> M["3. migrate<br/>smallest change + MIGRATION comment"]
         M --> L["make load<br/>corpus/mariadb/"]
-        L --> V["4. make verify / verify-latest<br/>62 + 57 cases"]
+        L --> V["4. make verify / verify-latest<br/>85 + 57 cases"]
         L --> N["make verify-naive<br/>only sql_mode=ORACLE"]
     end
 
@@ -77,7 +77,7 @@ flowchart TD
 The five steps of the method:
 
 1. Load the unchanged Oracle files under plain `sql_mode=ORACLE` (`make baseline`) and record what fails.
-2. Isolate each failure with a one-feature probe (`make probe`, 125 probes).
+2. Isolate each failure with a one-feature probe (`make probe`, 132 probes).
 3. Make the smallest change that works, with a `-- MIGRATION:` comment naming what and why. Shared built-ins go in `00_compat.sql` / `hr_compat.sql`.
 4. Verify on MariaDB 11.8 and 13.0 with object-level cases (`make check`, `make check-hr`), including the naive settings that expose silent wrong answers.
 5. Run the same cases on Oracle Database Free (`make oracle-verify`), so "matches Oracle" is checked on a second engine, not only read in the documentation.
@@ -117,7 +117,7 @@ The same checks run on every push in GitHub Actions ([`.github/workflows/verify.
 
 ## The two schemas (data model)
 
-Why these two: together they cover both halves of a real migration. **LMS** is mostly PL/SQL: functions, procedures with business rules and application errors, triggers that keep stock and fines correct, and views. **HR** is Oracle's own sample schema and is mostly DDL and data: named constraints, an index-organized table, a disabled trigger, comments and 2,000 lines of data loaded with `TO_DATE`. One finds where PL/SQL breaks, the other finds where schema definitions break.
+Why these two: together they cover both halves of a real migration. **LMS** is mostly PL/SQL: functions, procedures with business rules and application errors, triggers that keep stock and fines correct, views, and a package. **HR** is Oracle's own sample schema and is mostly DDL and data: named constraints, an index-organized table, a disabled trigger, comments and 2,000 lines of data loaded with `TO_DATE`. One finds where PL/SQL breaks, the other finds where schema definitions break.
 
 ### LMS: a Library Management System
 
@@ -160,7 +160,7 @@ erDiagram
     }
 ```
 
-Ten tables, nine sequences, seven indexes, three functions, three procedures, three triggers and four views. The rules live in the database, which is what makes it a useful test of PL/SQL:
+Ten tables, nine sequences, seven indexes, three functions, three procedures, three triggers, four views and one package. The rules live in the database, which is what makes it a useful test of PL/SQL:
 
 ```mermaid
 flowchart LR
@@ -173,6 +173,8 @@ flowchart LR
     U["insert, update title,<br/>delete a book"] -->|"trg_books_audit"| A[("BOOK_AUDIT")]
 ```
 
+The package `lms_circulation` ([`07_package.sql`](corpus/oracle/lms/07_package.sql)) groups the desk operations on top of these tables: `member_label` (`DECODE`), `open_loan_count`, `top_borrower` (`ROWNUM`), `overdue_list` (a cursor), `renew_loan` (two overloads, a `%ROWTYPE` record, a private helper, a public exception) and a per-session counter of renewals (package state). It was written for Oracle and checked on Oracle Database Free before it was migrated.
+
 ### HR: Oracle's Human Resources sample schema
 
 Seven tables (`regions`, `countries`, `locations`, `departments`, `employees`, `jobs`, `job_history`), sequences, indexes, a view, two procedures and two triggers, from Oracle's sample schemas 21.1. `employees` refers to itself (manager) and to `departments`, which refers back to `employees` (department manager). That cycle is why the load order and the foreign keys needed care.
@@ -184,16 +186,18 @@ Most of the PL/SQL ran as it was. The changes were mostly in table definitions a
 - **Missing built-ins.** `RAISE_APPLICATION_ERROR` is a small shim. HR data uses plain date values instead of `TO_DATE`.
 - **Constraints.** Inline named `NOT NULL`, foreign keys without a column list, and a primary key plus a self-referencing foreign key in one statement were rewritten.
 - **No equivalent.** `ORGANIZATION INDEX` was removed. HR's `secure_employees` trigger is installed switched off in Oracle; MariaDB cannot disable a trigger, so it is not created (same behaviour).
-- **Silent date arithmetic.** `DATE - DATE` and `DATE + n` do not count days on MariaDB, and raise no error. The migrated code uses `DATEDIFF` / `ADDDATE`.
+- **Silent date arithmetic.** `DATE - DATE` and `DATE + n` do not count days on MariaDB, and raise no error. The migrated code uses `DATEDIFF` / `ADDDATE`. In the package, the original renewal moved a due date by 14 *seconds*.
+- **Packages.** Bodies, package state, private routines and `%ROWTYPE` work. A spec can only declare routines, so its public constant became a `DEFAULT` parameter and its public exception was dropped (callers test the error number). The two `renew_loan` overloads became one procedure with a `DEFAULT`, and the package-level cursor moved into its function.
 
 Every changed line in `corpus/mariadb/` has a `-- MIGRATION:` comment next to it. The full diffs are in [`results/diffs/`](results/diffs/).
 
-These have no MariaDB equivalent. Neither schema uses them, but a migration of other code will meet them (each is backed by a probe):
+These have no MariaDB equivalent (each is backed by a probe). The last line is from our package; the others are not used by either schema, but a migration of other code will meet them:
 
 - `BULK COLLECT` and `FORALL`
 - `PRAGMA AUTONOMOUS_TRANSACTION`
 - `CREATE TYPE … AS OBJECT`
 - Statement-level triggers and `ALTER TRIGGER … DISABLE`
+- Package specs with constants, variables or exceptions, overloaded package routines, and cursors at package level
 
 The silent wrong answers under `sql_mode=ORACLE` alone are listed in [`docs/SILENT_DIFFERENCES.md`](docs/SILENT_DIFFERENCES.md). That is the case where MariaDB looks like Oracle and is not.
 
@@ -220,7 +224,7 @@ You need Docker, Python 3 and `make`.
 ```sh
 make setup            # Python environment
 make mariadb          # MariaDB 11.8 (3307) and 13.0 (3308)
-make check            # LMS: 62 cases on both versions
+make check            # LMS: 85 cases on both versions
 make check-hr         # HR: 57 cases on both versions
 
 make verify-naive     # LMS with only sql_mode=ORACLE (shows the silent wrong answers)
@@ -235,7 +239,7 @@ make charts           # redraw docs/charts/ from results/
 
 The passwords in the compose file are for local test containers only; the tools read them from `MDB_PASSWORD` / `ORA_PASSWORD`.
 
-`make probe` re-runs the 125 feature probes. `make baseline` / `make baseline-hr` show how much of the original Oracle code runs before any migration. `make down` stops everything; the Oracle data volume is kept.
+`make probe` re-runs the 132 feature probes. `make baseline` / `make baseline-hr` show how much of the original Oracle code runs before any migration. `make down` stops everything; the Oracle data volume is kept.
 
 ## Folder layout
 
@@ -251,7 +255,7 @@ results/   saved outputs the docs cite
 .github/   the GitHub Actions workflow
 ```
 
-`corpus/oracle/` is the code as received, with one exception: 48 comments in `lms/04_data.sql` were moved in front of the semicolon, because SQL*Plus skipped those lines. The same change is in `corpus/mariadb/`, so the migration diff is unaffected ([details](docs/COMPATIBILITY_MATRIX.md#notes)).
+`corpus/oracle/` is the code as received, with two exceptions. `lms/07_package.sql` (the package) was written by us, for Oracle, and checked there before it was migrated. And 48 comments in `lms/04_data.sql` were moved in front of the semicolon, because SQL*Plus skipped those lines. The same change is in `corpus/mariadb/`, so the migration diff is unaffected ([details](docs/COMPATIBILITY_MATRIX.md#notes)).
 
 ## Read more
 

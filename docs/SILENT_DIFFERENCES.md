@@ -2,7 +2,7 @@
 
 These differences raise **no error**. The code compiles, runs and returns a plausible but different answer, which is what migration teams fear most. Every claim below comes from a probe in [`tools/probe_features.py`](../tools/probe_features.py) or a case in [`tests/cases_lms.json`](../tests/cases_lms.json) / [`tests/cases_hr.json`](../tests/cases_hr.json), run on MariaDB 11.8.9 and 13.0.2. Both versions behave the same on everything in this file.
 
-**Measured impact on this corpus:** the migrated code passes **62/62** verification cases with the recommended settings. With only `SET sql_mode=ORACLE` (default collation, autocommit on), **7 cases return wrong results and none of them raises an error**:
+**Measured impact on this corpus:** the migrated code passes **85/85** verification cases with the recommended settings. With only `SET sql_mode=ORACLE` (default collation, autocommit on), **7 cases return wrong results and none of them raises an error**:
 
 | Case | Oracle | `sql_mode=ORACLE` alone | Fixed by |
 |---|---|---|---|
@@ -30,8 +30,8 @@ Three more HR findings need a **code** change, not a setting, so the naive run c
 Reproduce:
 
 ```sh
-.venv/bin/python tools/verify_objects.py                                                  # 62/62
-.venv/bin/python tools/verify_objects.py --sql-mode ORACLE --collation default --autocommit 1   # 55/62
+.venv/bin/python tools/verify_objects.py                                                  # 85/85
+.venv/bin/python tools/verify_objects.py --sql-mode ORACLE --collation default --autocommit 1   # 78/85
 make verify-hr verify-hr-naive                                                                       # 57/57, 51/57
 ```
 
