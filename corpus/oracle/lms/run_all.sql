@@ -10,3 +10,4 @@ WHENEVER SQLERROR CONTINUE
 @@04_data.sql
 @@05_views.sql
 @@06_queries.sql
+@@07_package.sql
