@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Source | `corpus/oracle/lms/` (Library Management System, Oracle 12c+) and `corpus/oracle/hr/` (Oracle HR sample schema 21.1), unchanged except one comment-placement fix in `lms/04_data.sql` ([Notes](#notes)) |
+| Source | `corpus/oracle/lms/` (Library Management System, Oracle 12c+) and `corpus/oracle/hr/` (Oracle HR sample schema 21.1), unchanged except one comment-placement fix in `lms/04_data.sql` ([Notes](#notes)). `lms/07_package.sql` was written by this project, for Oracle, and checked there before migration |
 | Target | `corpus/mariadb/lms/`, `corpus/mariadb/hr/`, **MariaDB 11.8.9 LTS** (pinned), cross-checked on **MariaDB 13.0.2** |
 | Session settings | `sql_mode=ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL`, `autocommit=0`, database collation `utf8mb4_nopad_bin` ([why](SILENT_DIFFERENCES.md)) |
 | Migration diff | [`results/diffs/lms.diff`](../results/diffs/lms.diff) (LMS), [`results/diffs/hr.diff`](../results/diffs/hr.diff) (HR): every changed line carries a `-- MIGRATION:` comment |
@@ -14,17 +14,17 @@
 
 The HR schema has [its own section](#hr-sample-schema-corpusoraclehr--corpusmariadbhr) below.
 
-Of the **39 schema objects** (sequences, tables, indexes, functions, procedures, triggers, views):
+Of the **40 schema objects** (sequences, tables, indexes, functions, procedures, triggers, views, one package):
 
 | Bucket | Count | Objects |
 |---|---|---|
-| **1. Runs unchanged** | **29** (74%) | 27 have byte-identical source and need nothing else. 2 (`return_book`, `pay_fine`) have identical source but call the shared shim in `00_compat.sql`. |
-| **2. Runs after a change** | **10** (26%) | `loans`, `book_audit`, `ix_books_title`, `fn_calc_fine`, `issue_book`, 3 triggers, `v_book_catalog`, `v_overdue_loans` |
+| **1. Runs unchanged** | **29** (72%) | 27 have byte-identical source and need nothing else. 2 (`return_book`, `pay_fine`) have identical source but call the shared shim in `00_compat.sql`. |
+| **2. Runs after a change** | **11** (28%) | `loans`, `book_audit`, `ix_books_title`, `fn_calc_fine`, `issue_book`, 3 triggers, `v_book_catalog`, `v_overdue_loans`, the package `lms_circulation` |
 | **3. No equivalent** | **0 objects** | 2 *scripts* were redesigned: `01_drop.sql` (data dictionary loop) and `run_all.sql` (SQL*Plus) |
 
-- **Size of the change:** in `02`–`06`, 82 added or removed code lines against 609 lines of Oracle code (comments and blank lines excluded). The 1-to-3 trigger split and the re-indentation inside the new `IF` blocks account for most of the 64 in `03_plsql.sql`. All 60 data-load statements (`04_data.sql`) are unchanged.
-- **Starting point:** loading the unchanged Oracle files under plain `sql_mode=ORACLE` runs 75 of 123 statements. Most of the 48 failures cascade from one table (`LOANS`) whose DEFAULT is rejected. The isolated probes separate the real causes from the cascade ([`results/probes/baseline_unchanged.json`](../results/probes/baseline_unchanged.json)).
-- **Verification:** **62/62** cases pass on 11.8 and on 13.0. With only `SET sql_mode=ORACLE` (default collation, autocommit on), **7 cases return wrong results with no error** ([details](SILENT_DIFFERENCES.md)).
+- **Size of the change:** in `02`–`06`, 82 added or removed code lines against 609 lines of Oracle code (comments and blank lines excluded). The 1-to-3 trigger split and the re-indentation inside the new `IF` blocks account for most of the 64 in `03_plsql.sql`. All 60 data-load statements (`04_data.sql`) are unchanged. The package (`07_package.sql`) needed 26 changed code lines against 99 lines of Oracle code.
+- **Starting point:** loading the unchanged Oracle files under plain `sql_mode=ORACLE` runs 75 of 125 statements. Most of the 50 failures cascade from one table (`LOANS`) whose DEFAULT is rejected; the package spec fails on its first public constant, and the body then fails because the spec is missing. The isolated probes separate the real causes from the cascade ([`results/probes/baseline_unchanged.json`](../results/probes/baseline_unchanged.json)).
+- **Verification:** **85/85** cases pass on 11.8 and on 13.0, and 82/82 on Oracle Database Free (3 MariaDB-only cases skipped). With only `SET sql_mode=ORACLE` (default collation, autocommit on), **7 cases return wrong results with no error** ([details](SILENT_DIFFERENCES.md)).
 - **On MariaDB 13.0** the original multi-event `trg_books_audit` runs unchanged, and so do `TRUNC(date)` and `DEFAULT TRUNC(SYSDATE)`. That moves 1 object from bucket 2 to bucket 1 and makes the `TRUNC` shim unnecessary.
 
 > **What "Verified" means here.** *Yes* = the same behavioral case passes on MariaDB (with the recommended settings) and on Oracle Database Free. The cases are in [`tests/cases_lms.json`](../tests/cases_lms.json) and [`tests/cases_hr.json`](../tests/cases_hr.json). MariaDB results live in [`results/verify/`](../results/verify/); the Oracle side-by-side is `make oracle-verify`, which writes [`results/oracle/cases_lms.json`](../results/oracle/cases_lms.json) and [`results/oracle/cases_hr.json`](../results/oracle/cases_hr.json). Three LMS cases are MariaDB-only (EXPLAIN, the invisible `title_upper` column, `changed_by = root`) and are skipped on Oracle with a reason in that JSON.
@@ -70,6 +70,21 @@ Status values: **unchanged** · **unchanged + shim** (source identical, calls a 
 | V_ACTIVE_LOANS | view | unchanged | none | `||` concatenation is NULL-safe in Oracle mode (F6, N6) | yes |
 | V_OVERDUE_LOANS | view | rewritten | `TRUNC(SYSDATE) - l.due_date` → `DATEDIFF(SYSDATE, l.due_date)` | same `DATE - DATE` trap as `fn_calc_fine` | yes: days overdue and fine |
 | V_MEMBER_SUMMARY | view | unchanged | none | `COUNT(CASE …)`, calls a stored function | yes: 2 cases (see the note on an inherited bug below) |
+
+### Package (`07_package.sql`)
+
+`lms_circulation` groups the circulation-desk operations: `member_label`, `open_loan_count`, `top_borrower`, `overdue_list`, `renew_loan` and `renewals_this_session`. It is counted as one object. It was written for Oracle first and checked there (valid, and all 23 cases pass on Oracle Database Free) before it was migrated.
+
+| Part | Status | Change | Why | Verified |
+|---|---|---|---|---|
+| Spec: constant `c_renew_days` | rewritten | becomes the `DEFAULT 14` of `renew_loan`'s `p_days` | a package spec may only declare routines (K1, K2); `CONSTANT` is not accepted anywhere (T10) | yes: `renew_loan(9)` renews by 14 days |
+| Spec: exception `e_not_renewable` with `PRAGMA EXCEPTION_INIT(…, -20102)` | **no equivalent** | removed | exceptions cannot be declared in a spec (K3), nor at package-body level. Callers that wrote `WHEN lms_circulation.e_not_renewable` must test the error number instead (`SQLCODE` 20102, positive, see the shim). | yes: error 20102 and its `SQLERRM` text |
+| Spec and body: two overloads of `renew_loan` | rewritten | one procedure with `p_days IN NUMBER DEFAULT 14` | no overloading in packages: the second one fails with "already exists" (K4). Calls with one or two arguments keep working unchanged. | yes: one and two argument calls |
+| Body: cursor `c_overdue` at package level | rewritten | declared inside `overdue_list` | no cursors at package-body level (K6) | yes: list before and after a return |
+| `renew_loan`: `due_date + p_days` | rewritten | `ADDDATE(due_date, p_days)` | **the original adds p_days seconds**: a 14-day renewal moved the due date to 00:00:14 of the same day, with no error, even with `STRICT_TRANS_TABLES` (F3b) | yes: due date after 14 and 3 days |
+| `is_overdue` (private, `%ROWTYPE` parameter, returns BOOLEAN), `SELECT * INTO` a `%ROWTYPE` record | unchanged | none | works (K5, T12) | yes: overdue and returned loans are rejected |
+| `member_label` (`DECODE`), `top_borrower` (`ROWNUM` over an ordered derived table), `open_loan_count` | unchanged | none | work (F5, X13). Oracle only allows `DECODE` inside SQL (PLS-00204, found while writing the package); MariaDB also accepts it in PL/SQL (K7), so code first written on MariaDB can fail on Oracle. | yes: 10 cases incl. NULL, unknown member, ties |
+| Package state `g_renewals` | unchanged | none | body variables keep their value for the session, as in Oracle (X8) | yes: starts at 0, counts 2 renewals, a rejected renewal is not counted |
 
 ### Scripts, data, queries (`01_drop.sql`, `04_data.sql`, `06_queries.sql`, `run_all.sql`)
 
@@ -197,6 +212,11 @@ Probe IDs refer to [`tools/probe_features.py`](../tools/probe_features.py). Raw 
 | Explicit cursors, cursor FOR loops, OPEN/FETCH/CLOSE, `%NOTFOUND`, GOTO | Works | Works | unchanged | | P13, P14, X11, X20 |
 | `EXECUTE IMMEDIATE` | Works | Works | unchanged | | P15 |
 | Packages (spec + body, package state) | Works | Works | unchanged | | X8 |
+| Constant, variable or exception declared in the package spec | Error | Error | change | constants become DEFAULT parameters or body variables; callers test error numbers instead of a public exception | K1–K3 |
+| Overloaded package routines | Error | Error | change | one routine with DEFAULT parameters, or different names | K4 |
+| Cursor declared at package-body level | Error | Error | change | declare it inside the routine that uses it | K6 |
+| Private package routines, `%ROWTYPE` parameters, BOOLEAN return | Works | Works | unchanged | | K5 |
+| `DECODE` in a PL/SQL expression | Works | Works | unchanged | Oracle rejects it (PLS-00204); keep `DECODE` inside SQL so the code compiles on both | K7 |
 | `SYS_REFCURSOR` | Error | Works (CREATE accepted; fetching not probed) | change | return a result set from the procedure | X12 |
 | Associative arrays `INDEX BY` | Error | Works (INTEGER/VARCHAR2 keys; not PLS_INTEGER) | change | temporary table | X5–X5c |
 | BULK COLLECT, FORALL | Error | Error | no equivalent | set-based SQL or a cursor loop | X3, X4 |

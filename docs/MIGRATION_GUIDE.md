@@ -9,15 +9,15 @@ What happened to each object of `corpus/oracle/lms` and `corpus/oracle/hr` when 
 | [`config/mariadb-oracle.cnf`](../config/mariadb-oracle.cnf) | Server settings that remove those differences. Mount into the MariaDB container. |
 | [`results/diffs/lms.diff`](../results/diffs/lms.diff), [`results/diffs/hr.diff`](../results/diffs/hr.diff) | `diff -ru corpus/oracle/<name> corpus/mariadb/<name>`: the full migration effort per corpus. |
 | `tools/run_objects.py` | Loads `.sql` files statement by statement (SQL*Plus `/` rules) in one session and reports each object's result. |
-| `tools/probe_features.py` | 125 isolated probes, one per Oracle feature, with the Oracle-documented result next to MariaDB's. |
-| `tools/verify_objects.py` + `tests/cases_lms.json`, `tests/cases_hr.json` | 62 LMS + 57 HR object-level cases (inputs, NULLs, `''`, boundaries, every error path). Each case runs on a fresh load. Cases are data, so the harness can reuse them. A cases file names its corpus and load order (`"corpus"`, `"load"`); without them it means LMS. |
+| `tools/probe_features.py` | 132 isolated probes, one per Oracle feature, with the Oracle-documented result next to MariaDB's. |
+| `tools/verify_objects.py` + `tests/cases_lms.json`, `tests/cases_hr.json` | 85 LMS + 57 HR object-level cases (inputs, NULLs, `''`, boundaries, every error path). Each case runs on a fresh load. Cases are data, so the harness can reuse them. A cases file names its corpus and load order (`"corpus"`, `"load"`); without them it means LMS. |
 | `results/probes/`, `results/verify/results_*.json` | Saved outputs of the runs the matrix cites. |
 
 ## Migrating your own schema
 
 The short version, for someone with their own Oracle code and a MariaDB server.
 
-1. **Set the server up first.** Use [`config/mariadb-oracle.cnf`](../config/mariadb-oracle.cnf): `sql_mode=ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL`, `autocommit=0`, collation `utf8mb4_nopad_bin`. Without it, 13 of our 119 cases give a wrong answer and none of them raises an error ([SILENT_DIFFERENCES.md](SILENT_DIFFERENCES.md)).
+1. **Set the server up first.** Use [`config/mariadb-oracle.cnf`](../config/mariadb-oracle.cnf): `sql_mode=ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL`, `autocommit=0`, collation `utf8mb4_nopad_bin`. Without it, 13 of our 142 cases give a wrong answer and none of them raises an error ([SILENT_DIFFERENCES.md](SILENT_DIFFERENCES.md)).
 2. **Load the unchanged code once** with `tools/run_objects.py` and keep the result. It tells you which statements fail. Most failures are knock-on errors: fix the first failing table and many others disappear.
 3. **Find the real cause of each failure** in the feature matrix of [COMPATIBILITY_MATRIX.md](COMPATIBILITY_MATRIX.md#feature-matrix-reusable-for-other-code-bases). If the feature is not there, write a probe for it (below).
 4. **Make the smallest change that works** and mark it with `-- MIGRATION: <what> (<why>)`. Put shims for missing built-ins in one file (`00_compat.sql`) instead of editing every call.
@@ -37,7 +37,7 @@ You do not have to move everything at once. Routines keep the `sql_mode` they we
 | 6 | Views | They read from everything above |
 | 7 | Objects with no equivalent | Redesign them in the application, or leave them on Oracle |
 
-After each step, run the cases for what has moved so far. In this project 29 of the 39 LMS objects and 16 of the 32 HR objects moved without any change.
+After each step, run the cases for what has moved so far. In this project 29 of the 40 LMS objects and 16 of the 32 HR objects moved without any change.
 
 ### The pitfalls that cost the most time
 
@@ -53,6 +53,9 @@ After each step, run the cases for what has moved so far. In this project 29 of 
 | `WITH READ ONLY` view | rejected; dropping it leaves the view updatable | `ALGORITHM=TEMPTABLE` |
 | Trigger installed `DISABLED` | no disabled state | do not create it |
 | `RAISE_APPLICATION_ERROR` | missing | a small procedure, same error numbers |
+| Constant, variable or exception in a package spec | rejected | `DEFAULT` parameters, body variables, error numbers |
+| Overloaded package routines | "already exists" | one routine with `DEFAULT` parameters |
+| Cursor at package-body level | rejected | declare it in the routine that uses it |
 
 ## Reproduce
 
@@ -73,7 +76,7 @@ MDB_CONTAINER=lms-mariadb-13 python3 tools/probe_features.py --md results/probes
 # 3. Load the migrated corpus (recommended settings are the defaults)
 .venv/bin/python tools/run_objects.py --reset corpus/mariadb/lms/0*.sql
 
-# 4. Verify: 62/62 expected; naive settings give 55/62; 13.0 gives 62/62
+# 4. Verify: 85/85 expected; naive settings give 78/85; 13.0 gives 85/85
 .venv/bin/python tools/verify_objects.py
 .venv/bin/python tools/verify_objects.py --sql-mode ORACLE --collation default --autocommit 1
 MDB_PORT=3308 .venv/bin/python tools/verify_objects.py
