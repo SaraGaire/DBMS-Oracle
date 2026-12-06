@@ -250,6 +250,8 @@ make check-env        # the whole environment: Oracle load and check, HR install
 make charts           # redraw docs/charts/ from results/
 ```
 
+**Passwords:** `root`, `lms`, `hr` and `oracle` belong to throwaway local test containers and are not used anywhere else. The tools read them from environment variables (`MDB_USER`, `MDB_PASSWORD`, `ORA_USER`, `ORA_PASSWORD`), so a real server is never named in the code.
+
 `make probe` re-runs the 125 feature probes. `make baseline` / `make baseline-hr` show how much of the original Oracle code runs before any migration. `make down` stops everything; the Oracle data volume is kept.
 
 ## Folder layout
