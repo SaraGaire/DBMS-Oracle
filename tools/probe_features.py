@@ -289,7 +289,7 @@ PROBES = [
     ("X7", "PRAGMA AUTONOMOUS_TRANSACTION", "not in corpus",
      "CREATE TABLE t (a NUMBER)$$CREATE PROCEDURE p IS PRAGMA AUTONOMOUS_TRANSACTION; BEGIN INSERT INTO t VALUES (1); COMMIT; END;$$",
      "procedure created"),
-    ("X8", "Package spec + body with package-level state", "not in corpus (package-heavy sources)",
+    ("X8", "Package spec + body with package-level state", "lms_circulation.g_renewals",
      "CREATE PACKAGE pk AS FUNCTION nxt RETURN NUMBER; END;$$"
      "CREATE PACKAGE BODY pk AS cnt NUMBER := 0; FUNCTION nxt RETURN NUMBER IS BEGIN cnt := cnt + 1; RETURN cnt; END; END;$$"
      "SELECT pk.nxt() FROM DUAL$$SELECT pk.nxt() FROM DUAL$$", "1 / 2"),
@@ -401,6 +401,46 @@ PROBES = [
     ("R8", "ALTER TRIGGER ... DISABLE", "hr: secure_employees",
      "CREATE TABLE t (a NUMBER)$$CREATE TRIGGER tr BEFORE INSERT ON t FOR EACH ROW BEGIN NULL; END;$$"
      "ALTER TRIGGER tr DISABLE$$", "trigger altered"),
+    # ---------------- packages (lms: 07_package.sql) ----------------
+    ("K1", "Constant declared in the package spec", "lms_circulation.c_renew_days",
+     "CREATE PACKAGE pk AS c_days CONSTANT NUMBER := 14; FUNCTION f RETURN NUMBER; END;$$"
+     "CREATE PACKAGE BODY pk AS FUNCTION f RETURN NUMBER IS BEGIN RETURN c_days; END; END;$$"
+     "SELECT pk.f() FROM DUAL$$",
+     "14"),
+    ("K2", "Variable declared in the package spec (public state)", "not in corpus",
+     "CREATE PACKAGE pk AS g NUMBER := 1; FUNCTION f RETURN NUMBER; END;$$"
+     "CREATE PACKAGE BODY pk AS FUNCTION f RETURN NUMBER IS BEGIN RETURN g; END; END;$$"
+     "SELECT pk.f() FROM DUAL$$",
+     "1"),
+    ("K3", "Exception declared in the package spec, caught by the caller as pk.e", "lms_circulation.e_not_renewable",
+     "CREATE PACKAGE pk AS e_bad EXCEPTION; PROCEDURE p; END;$$"
+     "CREATE PACKAGE BODY pk AS PROCEDURE p IS BEGIN RAISE e_bad; END; END;$$"
+     "BEGIN pk.p; EXCEPTION WHEN pk.e_bad THEN SELECT 'caught pk.e_bad' FROM DUAL; END;$$",
+     "caught pk.e_bad"),
+    ("K4", "Overloaded procedures in a package (same name, different parameters)", "lms_circulation.renew_loan",
+     "CREATE TABLE t (a NUMBER)$$"
+     "CREATE PACKAGE pk AS PROCEDURE p (x NUMBER); PROCEDURE p (x NUMBER, y NUMBER); END;$$"
+     "CREATE PACKAGE BODY pk AS PROCEDURE p (x NUMBER, y NUMBER) IS BEGIN INSERT INTO t VALUES (x + y); END; PROCEDURE p (x NUMBER) IS BEGIN p(x, 10); END; END;$$"
+     "BEGIN pk.p(1); pk.p(1, 2); END;$$"
+     "SELECT a FROM t ORDER BY a$$",
+     "3 / 11"),
+    ("K5", "Private body function with a %ROWTYPE parameter returning BOOLEAN", "lms_circulation.is_overdue",
+     "CREATE TABLE t (a NUMBER, b NUMBER)$$"
+     "INSERT INTO t VALUES (1, 5)$$"
+     "CREATE PACKAGE pk AS FUNCTION f RETURN VARCHAR2; END;$$"
+     "CREATE PACKAGE BODY pk AS FUNCTION big (r t%ROWTYPE) RETURN BOOLEAN IS BEGIN RETURN r.b > 3; END; FUNCTION f RETURN VARCHAR2 IS v t%ROWTYPE; BEGIN SELECT * INTO v FROM t WHERE a = 1; IF big(v) THEN RETURN 'big'; END IF; RETURN 'small'; END; END;$$"
+     "SELECT pk.f() FROM DUAL$$",
+     "big"),
+    ("K6", "Cursor declared in the package body, used in a FOR loop", "lms_circulation.c_overdue",
+     "CREATE TABLE t (a NUMBER)$$"
+     "INSERT INTO t VALUES (2),(1)$$"
+     "CREATE PACKAGE pk AS FUNCTION f RETURN VARCHAR2; END;$$"
+     "CREATE PACKAGE BODY pk AS CURSOR c IS SELECT a FROM t ORDER BY a; FUNCTION f RETURN VARCHAR2 IS s VARCHAR2(100); BEGIN FOR r IN c LOOP s := s || r.a; END LOOP; RETURN s; END; END;$$"
+     "SELECT pk.f() FROM DUAL$$",
+     "12"),
+    ("K7", "DECODE inside a PL/SQL expression (Oracle: SQL only, PLS-00204)", "lms_circulation.member_label",
+     "DECLARE v VARCHAR2(10); BEGIN v := DECODE(1, 1, 'one', 'other'); SELECT v FROM DUAL; END;$$",
+     "compile error PLS-00204"),
 ]
 
 
