@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="198" viewBox="0 0 760 198" role="img" aria-labelledby="t d">
+<title id="t">What happened to each schema object</title>
+<desc id="d">Tables, indexes, sequences, views, functions, procedures and triggers. LMS (library system): 29 runs unchanged, 10 runs after a change, 0 no equivalent (39 objects); HR (Oracle sample schema): 16 runs unchanged, 15 runs after a change, 1 no equivalent (32 objects)</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 600; fill: #191919; }
+  .sub, .axis, .legend, .total { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; fill: #191919; }
+  .group { font-size: 12px; font-weight: 600; fill: #191919; letter-spacing: 0.04em; }
+  .in { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .in.dark { fill: #0b0b0b; }
+  .base { stroke: #c2c2c2; stroke-width: 1; }
+  .c1 { fill: #257de0; }
+  .c2 { fill: #f47230; }
+  .c3 { fill: #00b894; }
+  .c4 { fill: #f2a600; }
+  .good { fill: #0aac23; }
+  .warning { fill: #fbb315; }
+  .serious { fill: #f18a59; }
+  .critical { fill: #dc3c3d; }
+  .muted { fill: #c2c2c2; }
+  @media (prefers-color-scheme: dark) {
+    .title, .label, .group { fill: #efefef; }
+    .sub, .axis, .legend, .total { fill: #9c9c9c; }
+    .in.dark { fill: #0b0b0b; }
+    .base { stroke: #474747; }
+    .c1 { fill: #338ced; }
+    .c2 { fill: #e76624; }
+    .c3 { fill: #00a888; }
+    .c4 { fill: #d28e05; }
+    .good { fill: #0aac23; }
+    .warning { fill: #fbb315; }
+    .serious { fill: #f18a59; }
+    .critical { fill: #dc3c3d; }
+    .muted { fill: #474747; }
+  }
+</style>
+<text class="title" x="0" y="28">What happened to each schema object</text>
+<text class="sub" x="0" y="48">Tables, indexes, sequences, views, functions, procedures and triggers</text>
+<rect class="c1" x="0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="15" y="72">runs unchanged</text>
+<rect class="c2" x="126.0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="141.0" y="72">runs after a change</text>
+<rect class="c3" x="284.5" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="299.5" y="72">no equivalent</text>
+<text class="label" x="0" y="117">LMS (library system)</text>
+<g class="c1"><title>LMS (library system): 29 runs unchanged</title><rect x="250.0" y="102" width="310.3" height="22"/></g>
+<text class="in" x="256.0" y="117">29</text>
+<g class="c2"><title>LMS (library system): 10 runs after a change</title><path d="M562.3,102 H666.0 A4,4 0 0 1 670.0,106 V120 A4,4 0 0 1 666.0,124 H562.3 Z"/></g>
+<text class="in" x="568.3" y="117">10</text>
+<line class="base" x1="250" y1="99" x2="250" y2="127"/>
+<text class="total" x="678.0" y="117">39 objects</text>
+<text class="label" x="0" y="151">HR (Oracle sample schema)</text>
+<g class="c1"><title>HR (Oracle sample schema): 16 runs unchanged</title><rect x="250.0" y="136" width="170.3" height="22"/></g>
+<text class="in" x="256.0" y="151">16</text>
+<g class="c2"><title>HR (Oracle sample schema): 15 runs after a change</title><rect x="422.3" y="136" width="159.5" height="22"/></g>
+<text class="in" x="428.3" y="151">15</text>
+<g class="c3"><title>HR (Oracle sample schema): 1 no equivalent</title><path d="M583.8,136 H590.6 A4,4 0 0 1 594.6,140 V154 A4,4 0 0 1 590.6,158 H583.8 Z"/></g>
+<line class="base" x1="250" y1="133" x2="250" y2="161"/>
+<text class="total" x="602.6" y="151">32 objects</text>
+<text class="sub" x="0" y="184">HR&#x27;s one object with no equivalent: the SECURE_EMPLOYEES trigger, which Oracle installs disabled.</text>
+</svg>

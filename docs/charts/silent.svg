@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="172" viewBox="0 0 760 172" role="img" aria-labelledby="t d">
+<title id="t">Silent wrong answers with only sql_mode=ORACLE, by the setting that fixes them</title>
+<desc id="d">All of them disappear with config/mariadb-oracle.cnf. LMS: 4 collation utf8mb4_nopad_bin, 2 EMPTY_STRING_IS_NULL, 0 STRICT_TRANS_TABLES, 1 ERROR_FOR_DIVISION_BY_ZERO (7 wrong answers); HR: 2 collation utf8mb4_nopad_bin, 3 EMPTY_STRING_IS_NULL, 1 STRICT_TRANS_TABLES, 0 ERROR_FOR_DIVISION_BY_ZERO (6 wrong answers)</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 16px; font-weight: 600; fill: #191919; }
+  .sub, .axis, .legend, .total { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; fill: #191919; }
+  .group { font-size: 12px; font-weight: 600; fill: #191919; letter-spacing: 0.04em; }
+  .in { font-size: 12px; font-weight: 600; fill: #ffffff; }
+  .in.dark { fill: #0b0b0b; }
+  .base { stroke: #c2c2c2; stroke-width: 1; }
+  .c1 { fill: #257de0; }
+  .c2 { fill: #f47230; }
+  .c3 { fill: #00b894; }
+  .c4 { fill: #f2a600; }
+  .good { fill: #0aac23; }
+  .warning { fill: #fbb315; }
+  .serious { fill: #f18a59; }
+  .critical { fill: #dc3c3d; }
+  .muted { fill: #c2c2c2; }
+  @media (prefers-color-scheme: dark) {
+    .title, .label, .group { fill: #efefef; }
+    .sub, .axis, .legend, .total { fill: #9c9c9c; }
+    .in.dark { fill: #0b0b0b; }
+    .base { stroke: #474747; }
+    .c1 { fill: #338ced; }
+    .c2 { fill: #e76624; }
+    .c3 { fill: #00a888; }
+    .c4 { fill: #d28e05; }
+    .good { fill: #0aac23; }
+    .warning { fill: #fbb315; }
+    .serious { fill: #f18a59; }
+    .critical { fill: #dc3c3d; }
+    .muted { fill: #474747; }
+  }
+</style>
+<text class="title" x="0" y="28">Silent wrong answers with only sql_mode=ORACLE, by the setting that fixes them</text>
+<text class="sub" x="0" y="48">All of them disappear with config/mariadb-oracle.cnf</text>
+<rect class="c1" x="0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="15" y="72">collation utf8mb4_nopad_bin</text>
+<rect class="c2" x="210.5" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="225.5" y="72">EMPTY_STRING_IS_NULL</text>
+<rect class="c3" x="375.5" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="390.5" y="72">STRICT_TRANS_TABLES</text>
+<rect class="c4" x="534.0" y="62" width="10" height="10" rx="2"/>
+<text class="legend" x="549.0" y="72">ERROR_FOR_DIVISION_BY_ZERO</text>
+<text class="label" x="0" y="117">LMS</text>
+<g class="c1"><title>LMS: 4 collation utf8mb4_nopad_bin</title><rect x="250.0" y="102" width="208.0" height="22"/></g>
+<text class="in" x="256.0" y="117">4</text>
+<g class="c2"><title>LMS: 2 EMPTY_STRING_IS_NULL</title><rect x="460.0" y="102" width="103.0" height="22"/></g>
+<text class="in" x="466.0" y="117">2</text>
+<g class="c4"><title>LMS: 1 ERROR_FOR_DIVISION_BY_ZERO</title><path d="M565.0,102 H613.5 A4,4 0 0 1 617.5,106 V120 A4,4 0 0 1 613.5,124 H565.0 Z"/></g>
+<text class="in dark" x="571.0" y="117">1</text>
+<line class="base" x1="250" y1="99" x2="250" y2="127"/>
+<text class="total" x="625.5" y="117">7 wrong answers</text>
+<text class="label" x="0" y="151">HR</text>
+<g class="c1"><title>HR: 2 collation utf8mb4_nopad_bin</title><rect x="250.0" y="136" width="103.0" height="22"/></g>
+<text class="in" x="256.0" y="151">2</text>
+<g class="c2"><title>HR: 3 EMPTY_STRING_IS_NULL</title><rect x="355.0" y="136" width="155.5" height="22"/></g>
+<text class="in" x="361.0" y="151">3</text>
+<g class="c3"><title>HR: 1 STRICT_TRANS_TABLES</title><path d="M512.5,136 H561.0 A4,4 0 0 1 565.0,140 V154 A4,4 0 0 1 561.0,158 H512.5 Z"/></g>
+<text class="in" x="518.5" y="151">1</text>
+<line class="base" x1="250" y1="133" x2="250" y2="161"/>
+<text class="total" x="573.0" y="151">6 wrong answers</text>
+</svg>

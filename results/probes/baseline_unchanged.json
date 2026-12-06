@@ -294,7 +294,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Computer Science'); -- 1",
+      "object": "INSERT INTO categories (name) VALUES ('Computer Science') /* 1 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -302,7 +302,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Mathematics'); -- 2",
+      "object": "INSERT INTO categories (name) VALUES ('Mathematics') /* 2 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -310,7 +310,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Fiction'); -- 3",
+      "object": "INSERT INTO categories (name) VALUES ('Fiction') /* 3 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -318,7 +318,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('History'); -- 4",
+      "object": "INSERT INTO categories (name) VALUES ('History') /* 4 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -326,7 +326,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO categories (name) VALUES ('Science'); -- 5",
+      "object": "INSERT INTO categories (name) VALUES ('Science') /* 5 */",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -334,7 +334,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO publishers (name, city) VALUES ('Pearson', 'London'); -- 1",
+      "object": "INSERT INTO publishers (name, city) VALUES ('Pearson', 'London') /* 1 ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -350,7 +350,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO publishers (name, city) VALUES ('Penguin', 'London'); -- 3",
+      "object": "INSERT INTO publishers (name, city) VALUES ('Penguin', 'London') /* 3 ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -382,7 +382,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Henry F. Korth', 'USA'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Henry F. Korth', 'USA') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -390,7 +390,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('S. Sudarshan', 'India'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('S. Sudarshan', 'India') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -398,7 +398,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Ramez Elmasri', 'USA'); -",
+      "object": "INSERT INTO authors (name, country) VALUES ('Ramez Elmasri', 'USA') /*",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -422,7 +422,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('George Orwell', 'UK'); --",
+      "object": "INSERT INTO authors (name, country) VALUES ('George Orwell', 'UK') /* ",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -438,7 +438,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Stephen Hawking', 'UK'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Stephen Hawking', 'UK') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -446,7 +446,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "INSERT INTO authors (name, country) VALUES ('Gilbert Strang', 'USA'); ",
+      "object": "INSERT INTO authors (name, country) VALUES ('Gilbert Strang', 'USA') /",
       "ok": true,
       "error": "",
       "warnings": [],
@@ -734,7 +734,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-09-20' WHERE loan_id = 1; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-09-20' WHERE loan_id = 1 /* ",
       "ok": false,
       "error": "1146: Table 'lms.loans' doesn't exist",
       "warnings": [],
@@ -742,7 +742,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-08-07' WHERE loan_id = 5; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-08-07' WHERE loan_id = 5 /* ",
       "ok": false,
       "error": "1146: Table 'lms.loans' doesn't exist",
       "warnings": [],
@@ -750,7 +750,7 @@
     },
     {
       "file": "04_data.sql",
-      "object": "UPDATE loans SET return_date = DATE '2026-09-26' WHERE loan_id = 6; --",
+      "object": "UPDATE loans SET return_date = DATE '2026-09-26' WHERE loan_id = 6 /* ",
       "ok": false,
       "error": "1146: Table 'lms.loans' doesn't exist",
       "warnings": [],

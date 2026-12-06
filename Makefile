@@ -6,13 +6,13 @@ LATEST  := 13.0
 .PHONY: setup up mariadb oracle down status env-check oracle-load oracle-load-lms oracle-load-hr \
         oracle-check oracle-verify install-hr uninstall-hr verify-configured check-env \
         load baseline probe verify verify-naive verify-latest diff check \
-        load-hr baseline-hr verify-hr verify-hr-naive verify-hr-latest check-hr
+        load-hr baseline-hr verify-hr verify-hr-naive verify-hr-latest check-hr charts
 
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -q -r requirements.txt
 
-# ---------- Person 1: environment ----------
+# ---------- Environment: the databases, Oracle load, HR install ----------
 # docker-compose.yml starts every database. Ports: Oracle 1521, MariaDB 11.8 3307,
 # MariaDB 13.0 3308, MariaDB 11.8 with config/mariadb-oracle.cnf 3309.
 ORA_LMS := sqlplus -S -L lms/lms@//localhost/FREEPDB1
@@ -22,7 +22,7 @@ CONFIGURED := MDB_PORT=3309
 up:                       ## start Oracle and the three MariaDB servers, wait until all are ready
 	docker compose up -d --wait
 
-mariadb:                  ## only the two MariaDB test servers (all that Part 2 needs)
+mariadb:                  ## only the two MariaDB test servers (enough for check and check-hr)
 	docker compose up -d --wait mariadb mariadb-13
 
 oracle:                   ## only Oracle
@@ -75,11 +75,11 @@ verify-configured:        ## all test cases on the configured server
 	$(CONFIGURED) $(PY) tools/verify_objects.py
 	$(CONFIGURED) $(PY) tools/verify_objects.py --cases $(HR_CASES)
 
-check-env: up env-check oracle-load oracle-check install-hr verify-configured   ## the whole Part 1 test
+check-env: up env-check oracle-load oracle-check install-hr verify-configured   ## the whole environment test
 
-# ---------- Person 2: migration and compatibility matrix ----------
+# ---------- Migration and compatibility matrix ----------
 load:                     ## migrated corpus into MariaDB 11.8, recommended settings
-	$(PY) tools/run_objects.py --reset --quiet corpus/mariadb/lms/0*.sql
+	$(PY) tools/run_objects.py --reset --quiet --json results/probes/migrated_$(MDB_VER).json corpus/mariadb/lms/0*.sql
 
 baseline:                 ## UNCHANGED Oracle files under plain sql_mode=ORACLE (expected to fail)
 	-$(PY) tools/run_objects.py --reset --sql-mode ORACLE --autocommit 1 --collation default --quiet \
@@ -115,7 +115,7 @@ HR_LOAD   := $(addprefix corpus/mariadb/hr/,hr_create.sql hr_populate.sql hr_com
 HR_CASES  := tests/cases_hr.json
 
 load-hr:                  ## migrated HR schema into MariaDB 11.8, recommended settings
-	MDB_DATABASE=hr $(PY) tools/run_objects.py --reset --quiet $(HR_LOAD)
+	MDB_DATABASE=hr $(PY) tools/run_objects.py --reset --quiet --json results/probes/migrated_hr_$(MDB_VER).json $(HR_LOAD)
 
 baseline-hr:              ## UNCHANGED Oracle HR files under plain sql_mode=ORACLE (expected to fail)
 	-MDB_DATABASE=hr $(PY) tools/run_objects.py --reset --sql-mode ORACLE --autocommit 1 --collation default --quiet \
@@ -132,4 +132,6 @@ verify-hr-latest:
 
 check-hr: load-hr verify-hr verify-hr-latest diff
 
-# ---------- Person 3: harness and guide ----------
+# ---------- Charts ----------
+charts:                   ## redraw docs/charts/*.svg from the saved results
+	python3 tools/make_charts.py

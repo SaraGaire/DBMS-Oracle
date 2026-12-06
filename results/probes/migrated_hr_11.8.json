@@ -1,0 +1,452 @@
+{
+  "sql_mode": "ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL",
+  "autocommit": 0,
+  "results": [
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE regions",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE regions ADD ( CONSTRAINT reg_id_pk PRIMARY KEY (region_id)",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'reg_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE countries",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'country_c_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE countries ADD ( CONSTRAINT countr_reg_fk FOREIGN KEY (regi",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE locations",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE locations ADD ( CONSTRAINT loc_id_pk PRIMARY KEY (location",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'loc_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "SEQUENCE locations_seq",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE departments",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE departments ADD ( CONSTRAINT dept_id_pk PRIMARY KEY (depar",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'dept_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "SEQUENCE departments_seq",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE jobs",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE jobs ADD ( CONSTRAINT job_id_pk PRIMARY KEY(job_id) )",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'job_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE employees",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE employees ADD ( CONSTRAINT emp_emp_id_pk PRIMARY KEY (empl",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'emp_emp_id_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE employees ADD ( CONSTRAINT emp_dept_fk FOREIGN KEY (depart",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE departments ADD ( CONSTRAINT dept_mgr_fk FOREIGN KEY (mana",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "SEQUENCE employees_seq",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "TABLE job_history",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE job_history ADD ( CONSTRAINT jhist_emp_id_st_date_pk PRIMA",
+      "ok": true,
+      "error": "",
+      "warnings": [
+        "1280: Name 'jhist_emp_id_st_date_pk' ignored for PRIMARY key."
+      ],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "CREATE OR REPLACE ALGORITHM=TEMPTABLE VIEW emp_details_view (employee_",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX emp_department_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX emp_job_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX emp_manager_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX emp_name_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX dept_location_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX jhist_job_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX jhist_employee_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX jhist_department_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX loc_city_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX loc_state_province_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "INDEX loc_country_ix",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE regions COMMENT = 'Regions table that contains region numb",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE locations COMMENT = 'Locations table that contains specifi",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE departments COMMENT = 'Departments table that shows detail",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE job_history COMMENT = 'Table that stores job history of th",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE countries COMMENT = 'country table. References with locati",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE jobs COMMENT = 'jobs table with job titles and salary rang",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_create.sql",
+      "object": "ALTER TABLE employees COMMENT = 'employees table. References with depa",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "SET lc_time_names = 'en_US'",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO regions VALUES ( 10 , 'Europe' ); INSERT INTO region",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO countries VALUES ( 'IT' , 'Italy' , 10 ); INSERT INT",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO locations VALUES ( 1000 , '1297 Via Cola di Rie' , '",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "ALTER TABLE departments DROP FOREIGN KEY dept_mgr_fk",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO departments VALUES ( 10 , 'Administration' , 200 , 1",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO jobs VALUES ( 'AD_PRES' , 'President' , 20080 , 4000",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO employees VALUES ( 100 , 'Steven' , 'King' , 'SKING'",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "BEGIN INSERT INTO job_history VALUES (102 , DATE '2011-01-13' , DATE '",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "COMMIT",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_populate.sql",
+      "object": "ALTER TABLE departments ADD ( CONSTRAINT dept_mgr_fk FOREIGN KEY (mana",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_compat.sql",
+      "object": "PROCEDURE raise_application_error",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_code.sql",
+      "object": "PROCEDURE secure_dml",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_code.sql",
+      "object": "PROCEDURE add_job_history",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_code.sql",
+      "object": "TRIGGER update_job_history",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    },
+    {
+      "file": "hr_code.sql",
+      "object": "COMMIT",
+      "ok": true,
+      "error": "",
+      "warnings": [],
+      "output": []
+    }
+  ]
+}
