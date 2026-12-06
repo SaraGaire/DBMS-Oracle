@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Source | `corpus/oracle/lms/` (Library Management System, Oracle 12c+) and `corpus/oracle/hr/` (Oracle HR sample schema 21.1), untouched |
+| Source | `corpus/oracle/lms/` (Library Management System, Oracle 12c+) and `corpus/oracle/hr/` (Oracle HR sample schema 21.1), unchanged except one comment-placement fix in `lms/04_data.sql` ([Notes](#notes)) |
 | Target | `corpus/mariadb/lms/`, `corpus/mariadb/hr/`, **MariaDB 11.8.9 LTS** (pinned), cross-checked on **MariaDB 13.0.2** |
 | Session settings | `sql_mode=ORACLE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,EMPTY_STRING_IS_NULL`, `autocommit=0`, database collation `utf8mb4_nopad_bin` ([why](SILENT_DIFFERENCES.md)) |
 | Migration diff | [`results/diffs/lms.diff`](../results/diffs/lms.diff) (LMS), [`results/diffs/hr.diff`](../results/diffs/hr.diff) (HR): every changed line carries a `-- MIGRATION:` comment |
@@ -94,7 +94,7 @@ Status values: **unchanged** · **unchanged + shim** (source identical, calls a 
 
 ## HR sample schema (`corpus/oracle/hr` → `corpus/mariadb/hr`)
 
-Oracle's HR sample schema 21.1 (19c+), added by Person 1. It is mostly DDL and data, so it exercises the parts LMS did not use: named constraints, index-organized tables, constraint and trigger state, comments, and 2,000 lines of data loaded with `TO_DATE`. Migration diff: [`results/diffs/hr.diff`](../results/diffs/hr.diff). Cases: [`tests/cases_hr.json`](../tests/cases_hr.json).
+Oracle's HR sample schema 21.1 (19c+). It is mostly DDL and data, so it exercises the parts LMS did not use: named constraints, index-organized tables, constraint and trigger state, comments, and 2,000 lines of data loaded with `TO_DATE`. Migration diff: [`results/diffs/hr.diff`](../results/diffs/hr.diff). Cases: [`tests/cases_hr.json`](../tests/cases_hr.json).
 
 ### Headline
 
@@ -212,7 +212,7 @@ Probe IDs refer to [`tools/probe_features.py`](../tools/probe_features.py). Raw 
 | `'' IS NULL` and other empty-string rules | Differs | Differs | setting | `EMPTY_STRING_IS_NULL` (13/13 probes then match) | N1–N13 |
 | String comparison (case, trailing blanks) | Differs | Differs | setting | collation `utf8mb4_nopad_bin` | [SILENT_DIFFERENCES](SILENT_DIFFERENCES.md#4-string-comparison-collation) |
 
-## Notes for the team
+## Notes
 
 - **Inherited bug in the corpus** (same on Oracle): `V_MEMBER_SUMMARY` reports `open_loans = 1` for a member with no loans. The LEFT JOIN row has `return_date IS NULL`. The fix is `COUNT(CASE WHEN l.loan_id IS NOT NULL AND l.return_date IS NULL THEN 1 END)`. It is left unfixed in both folders so the migration diff stays clean, and is pinned by a verification case.
 - **Fixed in the corpus** (comments only): 48 lines of `04_data.sql` ended with `; -- N`. SQL*Plus on Oracle Free 23ai does not end a statement there, so `make oracle-load-lms` failed with ORA-03405 and left every LMS table empty. The comment now comes before the semicolon (`… /* N */;`), in both folders, so the migration diff is unchanged. No statement changed.

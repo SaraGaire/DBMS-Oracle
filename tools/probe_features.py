@@ -3,8 +3,8 @@
 
 Each probe runs in a throwaway database under the given sql_mode and records
 what MariaDB returned next to what Oracle documents for the same input. The
-Oracle column is documented behaviour; the Oracle reference instance (Person 1)
-and the harness (Person 3) confirm it.
+Oracle column is documented behaviour; the same cases run on Oracle Database
+Free (make oracle-verify) confirm it where the corpus uses the feature.
 
 Usage: probe_features.py [--extra-mode EMPTY_STRING_IS_NULL] [--json out.json] [--md out.md]
 """

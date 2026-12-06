@@ -1,4 +1,4 @@
-# Part 1: the environment. One command starts every database the project uses:
+# The environment. One command starts every database the project uses:
 #
 #   make up        (or: docker compose up -d --wait)
 #
