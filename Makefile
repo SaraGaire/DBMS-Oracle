@@ -79,7 +79,7 @@ check-env: up env-check oracle-load oracle-check install-hr verify-configured   
 
 # ---------- Migration and compatibility matrix ----------
 load:                     ## migrated corpus into MariaDB 11.8, recommended settings
-	$(PY) tools/run_objects.py --reset --quiet --json results/probes/migrated_$(MDB_VER).json corpus/mariadb/lms/0*.sql
+	$(PY) tools/run_objects.py --reset --quiet corpus/mariadb/lms/0*.sql
 
 baseline:                 ## UNCHANGED Oracle files under plain sql_mode=ORACLE (expected to fail)
 	-$(PY) tools/run_objects.py --reset --sql-mode ORACLE --autocommit 1 --collation default --quiet \

@@ -99,8 +99,21 @@ def connect(sql_mode, autocommit, database=None):
         client_flag=pymysql.constants.CLIENT.MULTI_RESULTS,
     )
     with conn.cursor() as c:
-        c.execute(f"SET SESSION sql_mode = '{sql_mode}'")
+        c.execute("SET SESSION sql_mode = %s", (sql_mode,))
     return conn
+
+
+def ident(name):
+    """A database or collation name, checked, so it can go into DDL (DDL cannot take parameters)."""
+    if not re.fullmatch(r"[A-Za-z0-9_]+", name or ""):
+        raise ValueError(f"not a plain identifier: {name!r}")
+    return name
+
+
+def create_database(cursor, db, collation="default"):
+    """Drop and create a database, with an optional collation."""
+    cursor.execute(f"DROP DATABASE IF EXISTS `{ident(db)}`")
+    cursor.execute(f"CREATE DATABASE `{ident(db)}`" + ("" if collation == "default" else f" COLLATE {ident(collation)}"))
 
 
 def execute(conn, stmt):
@@ -137,8 +150,7 @@ def main():
     if a.reset:
         admin = connect(a.sql_mode, 1)
         with admin.cursor() as c:
-            c.execute(f"DROP DATABASE IF EXISTS {db}")
-            c.execute(f"CREATE DATABASE {db}" + ("" if a.collation == "default" else f" COLLATE {a.collation}"))
+            create_database(c, db, a.collation)
         admin.close()
     conn = connect(a.sql_mode, a.autocommit, db)
 
