@@ -22,7 +22,7 @@ from collections import OrderedDict
 import pymysql
 
 sys.path.insert(0, os.path.dirname(__file__))
-from run_objects import RECOMMENDED_COLLATION, RECOMMENDED_MODE, connect, split_statements  # noqa: E402
+from run_objects import RECOMMENDED_COLLATION, RECOMMENDED_MODE, connect, create_database, split_statements  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # Defaults for a cases file without "corpus" / "load" keys (tests/cases_lms.json).
@@ -60,8 +60,7 @@ def resolve(text, today):
 def load(sql_mode, collation, autocommit, db, corpus, files):
     admin = connect(sql_mode, 1)
     with admin.cursor() as c:
-        c.execute(f"DROP DATABASE IF EXISTS {db}")
-        c.execute(f"CREATE DATABASE {db}" + ("" if collation == "default" else f" COLLATE {collation}"))
+        create_database(c, db, collation)
     admin.close()
     conn = connect(sql_mode, autocommit, db)
     with conn.cursor() as c:
